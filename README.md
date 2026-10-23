@@ -97,7 +97,9 @@ El diseño considera:
 | --- | --- |
 | **React** | Desarrollo de la interfaz web |
 | **JavaScript** | Lógica de la aplicación |
+| **React Router 7** | Navegación entre vistas (rutas, rutas protegidas por rol y parámetros `:id`) |
 | **Bootstrap 5** | Diseño y responsividad |
+| **Vitest + Testing Library** | Pruebas automatizadas de lógica, componentes y flujos |
 | **HTML5 / CSS3** | Estructura y estilos |
 | **Git** | Control de versiones |
 | **GitHub** | Repositorio y colaboración |
@@ -107,15 +109,57 @@ El diseño considera:
 ```text
 AquaSelect/
 ├── src/
-│   ├── components/
-│   ├── pages/
-│   └── ...
+│   ├── components/   # Reutilizables: AppNavbar, Campo, Aviso, StatusBadge
+│   ├── pages/        # Vistas: Login, Dashboard, Candidatos, Solicitudes, Evaluación...
+│   ├── data/         # Datos ficticios iniciales (initialData.js)
+│   ├── utils/        # Lógica pura: validators.js, filters.js, ids.js
+│   ├── test/         # Configuración de Vitest
+│   ├── App.jsx       # Estado global simulado + definición de rutas
+│   └── main.jsx      # BrowserRouter + render
 ├── docs/
-├── package.json
-├── package-lock.json
-├── index.html
-├── .gitignore
-└── README.md
+│   └── evidencia/    # Evidencia de pruebas Vitest
+├── vite.config.js    # Vite + configuración de Vitest
+└── package.json
 ```
 
-**AquaSelect — Gestión y trazabilidad para evaluaciones psicolaborales.**
+# Ejecución
+
+```bash
+npm install
+npm run dev            # servidor de desarrollo (http://localhost:5173)
+npm run build          # build de producción
+```
+
+Contraseña de demostración para todos los perfiles: `1234`.
+
+# Rutas (React Router)
+
+| Ruta | Vista | Roles |
+| --- | --- | --- |
+| `/login` | Inicio de sesión | Público |
+| `/` | Dashboard | Todos |
+| `/candidatos`, `/candidatos/nuevo`, `/candidatos/:id/editar` | Gestión de candidatos | Analista |
+| `/solicitudes`, `/solicitudes/nueva?candidato=ID` | Listado y creación de solicitudes | Analista (listado también Administrador y Jefatura, solo lectura) |
+| `/solicitudes/:id` | Detalle de solicitud | Todos |
+| `/solicitudes/:id/evaluacion` | Registrar evaluación | Evaluador responsable |
+| `/mis-solicitudes` | Solicitudes asignadas | Evaluador |
+| `/indicadores` | Indicadores | Todos |
+| `/administracion` | Datos y catálogos del MVP | Administrador |
+| `*` | Página no encontrada | — |
+
+Sin sesión, cualquier ruta protegida redirige a `/login`; con sesión pero sin el rol requerido, redirige al inicio.
+
+# Pruebas automatizadas (Vitest)
+
+```bash
+npm test               # ejecuta todas las pruebas una vez
+npm run test:watch     # modo observador
+npm run test:coverage  # con reporte de cobertura
+```
+
+Resultado actual: **6 archivos de prueba, 45 pruebas, todas aprobadas**. El detalle de escenarios y cobertura está en [`docs/evidencia/pruebas-vitest.md`](docs/evidencia/pruebas-vitest.md).
+
+# Alcance del MVP (datos simulados)
+
+- Los datos son **ficticios y se mantienen solo en memoria**: al recargar la página se restauran. Cada operación de guardado lo informa con un aviso en pantalla.
+- **Pendiente para la etapa Full Stack:** backend monolítico, base de datos, autenticación real y persistencia.

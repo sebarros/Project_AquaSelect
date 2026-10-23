@@ -1,0 +1,61 @@
+import { describe, it, expect } from "vitest";
+import { filtrarCandidatos, filtrarSolicitudes, calcularIndicadores, formatearId } from "./filters";
+import { siguienteId } from "./ids";
+import { initialCandidates, initialRequests } from "../data/initialData";
+
+describe("filtrarCandidatos", () => {
+  it("sin filtros devuelve todos", () => {
+    expect(filtrarCandidatos(initialCandidates)).toHaveLength(4);
+  });
+  it("busca por nombre sin distinguir mayúsculas", () => {
+    expect(filtrarCandidatos(initialCandidates, { busqueda: "VALENTINA" }).map((c) => c.id)).toEqual([1]);
+  });
+  it("busca por cargo", () => {
+    expect(filtrarCandidatos(initialCandidates, { busqueda: "supervisor" }).map((c) => c.id)).toEqual([2]);
+  });
+  it("filtra por familia y la combina con la búsqueda", () => {
+    expect(filtrarCandidatos(initialCandidates, { familia: "Tecnología" })).toHaveLength(2);
+    expect(filtrarCandidatos(initialCandidates, { familia: "Tecnología", busqueda: "tomás" })).toHaveLength(1);
+  });
+  it("devuelve lista vacía si nada coincide", () => {
+    expect(filtrarCandidatos(initialCandidates, { busqueda: "zzz" })).toEqual([]);
+  });
+});
+
+describe("filtrarSolicitudes", () => {
+  it("filtra por estado", () => {
+    expect(filtrarSolicitudes(initialRequests, { estado: "En proceso" })).toHaveLength(2);
+    expect(filtrarSolicitudes(initialRequests, { estado: "Finalizada" })).toHaveLength(1);
+  });
+  it("filtra por fecha exacta", () => {
+    expect(filtrarSolicitudes(initialRequests, { fecha: "2026-09-29" }).map((s) => s.id)).toEqual([2]);
+  });
+  it("soloDe limita a las solicitudes asignadas al evaluador", () => {
+    const lista = [...initialRequests, { ...initialRequests[0], id: 99, responsable: "Otra Persona" }];
+    expect(filtrarSolicitudes(lista, { soloDe: "Carlos Muñoz" })).toHaveLength(4);
+    expect(filtrarSolicitudes(lista, { soloDe: "Otra Persona" })).toHaveLength(1);
+  });
+  it("combina búsqueda y estado", () => {
+    expect(filtrarSolicitudes(initialRequests, { busqueda: "datos", estado: "Pendiente" })).toHaveLength(1);
+    expect(filtrarSolicitudes(initialRequests, { busqueda: "datos", estado: "Finalizada" })).toHaveLength(0);
+  });
+});
+
+describe("calcularIndicadores", () => {
+  it("cuenta candidatos y solicitudes por estado", () => {
+    expect(calcularIndicadores(initialCandidates, initialRequests)).toEqual({ candidatos: 4, pendientes: 1, proceso: 2, finalizadas: 1 });
+  });
+  it("funciona sin datos", () => {
+    expect(calcularIndicadores([], [])).toEqual({ candidatos: 0, pendientes: 0, proceso: 0, finalizadas: 0 });
+  });
+});
+
+describe("utilidades", () => {
+  it("formatearId rellena con ceros", () => {
+    expect(formatearId(7)).toBe("007");
+  });
+  it("siguienteId entrega máximo + 1 y 1 si no hay datos", () => {
+    expect(siguienteId(initialRequests)).toBe(5);
+    expect(siguienteId([])).toBe(1);
+  });
+});

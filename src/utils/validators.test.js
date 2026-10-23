@@ -1,0 +1,70 @@
+import { describe, it, expect } from "vitest";
+import { validarCandidato, validarSolicitud, validarEvaluacion, validarLogin, esValido } from "./validators";
+
+const candidatoOk = { nombre: "Ana Prueba", correo: "ana@demo.cl", telefono: "+56 9 5555 1234", cargo: "Analista", familia: "Tecnología" };
+
+describe("validarCandidato", () => {
+  it("acepta un candidato completo y correcto", () => {
+    expect(esValido(validarCandidato(candidatoOk))).toBe(true);
+  });
+
+  it("marca todos los campos obligatorios cuando el formulario está vacío", () => {
+    const e = validarCandidato({ nombre: "", correo: "", telefono: "", cargo: "", familia: "" });
+    expect(Object.keys(e)).toEqual(["nombre", "correo", "telefono", "cargo", "familia"]);
+  });
+
+  it("rechaza correos con formato inválido", () => {
+    expect(validarCandidato({ ...candidatoOk, correo: "ana@demo" }).correo).toMatch(/correo válido/i);
+    expect(validarCandidato({ ...candidatoOk, correo: "ana.demo.cl" }).correo).toBeDefined();
+  });
+
+  it("rechaza teléfonos con letras o muy cortos", () => {
+    expect(validarCandidato({ ...candidatoOk, telefono: "abc" }).telefono).toBeDefined();
+    expect(validarCandidato({ ...candidatoOk, telefono: "1234" }).telefono).toBeDefined();
+  });
+
+  it("trata los espacios en blanco como campo vacío", () => {
+    expect(validarCandidato({ ...candidatoOk, nombre: "   " }).nombre).toMatch(/obligatorio/i);
+  });
+});
+
+describe("validarSolicitud", () => {
+  const base = { candidatoId: 1, cargo: "Analista", fecha: "2026-10-01", responsable: "Carlos Muñoz" };
+
+  it("acepta una solicitud correcta", () => {
+    expect(esValido(validarSolicitud(base, "2026-10-21"))).toBe(true);
+  });
+
+  it("exige candidato y responsable", () => {
+    const e = validarSolicitud({ ...base, candidatoId: "", responsable: "" }, "2026-10-21");
+    expect(e.candidatoId).toBeDefined();
+    expect(e.responsable).toBeDefined();
+  });
+
+  it("rechaza fechas futuras", () => {
+    expect(validarSolicitud({ ...base, fecha: "2026-12-31" }, "2026-10-21").fecha).toMatch(/futura/i);
+  });
+});
+
+describe("validarEvaluacion", () => {
+  const base = { fechaEvaluacion: "2026-10-20", resultado: "Resultado general favorable", evaluacion: "Sin observaciones", estado: "Finalizada" };
+
+  it("acepta una evaluación completa", () => {
+    expect(esValido(validarEvaluacion(base))).toBe(true);
+  });
+
+  it("exige un resultado con descripción mínima", () => {
+    expect(validarEvaluacion({ ...base, resultado: "ok" }).resultado).toMatch(/10 caracteres/);
+    expect(validarEvaluacion({ ...base, resultado: "" }).resultado).toMatch(/obligatorio/i);
+  });
+});
+
+describe("validarLogin", () => {
+  it("acepta la contraseña de demostración", () => {
+    expect(esValido(validarLogin({ password: "1234" }))).toBe(true);
+  });
+  it("rechaza contraseña vacía o incorrecta", () => {
+    expect(validarLogin({ password: "" }).password).toBeDefined();
+    expect(validarLogin({ password: "abcd" }).password).toMatch(/incorrecta/i);
+  });
+});

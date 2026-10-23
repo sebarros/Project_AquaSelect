@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
-import { Routes, Route, useNavigate, useLocation, Navigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Navigate, Outlet, Route, Routes, Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AppNavbar from "./components/AppNavbar";
+import Aviso from "./components/Aviso";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import CandidatesPage from "./pages/CandidatesPage";
@@ -11,132 +12,149 @@ import RequestDetailPage from "./pages/RequestDetailPage";
 import EvaluationPage from "./pages/EvaluationPage";
 import IndicatorsPage from "./pages/IndicatorsPage";
 import AdminPage from "./pages/AdminPage";
+import { usuarios, initialCandidates, initialRequests } from "./data/initialData";
+import { calcularIndicadores } from "./utils/filters";
+import { siguienteId } from "./utils/ids";
 
-const usuarios = [
-  { nombre: "Ana Torres", rol: "Analista de Reclutamiento" },
-  { nombre: "Carlos Muñoz", rol: "Profesional Evaluador" },
-  { nombre: "Daniela Rojas", rol: "Administrador académico" },
-  { nombre: "Felipe Soto", rol: "Jefatura / Contraparte" }
-];
+const ANALISTA = "Analista de Reclutamiento";
+const EVALUADOR = "Profesional Evaluador";
+const ADMIN = "Administrador académico";
+const JEFATURA = "Jefatura / Contraparte";
 
-const initialCandidates = [
-  { id: 1, nombre: "Valentina Soto", correo: "valentina.soto@demo.cl", telefono: "+56 9 5555 1001", cargo: "Analista de Datos", familia: "Tecnología" },
-  { id: 2, nombre: "Martín Rojas", correo: "martin.rojas@demo.cl", telefono: "+56 9 5555 1002", cargo: "Supervisor de Operaciones", familia: "Operaciones" },
-  { id: 3, nombre: "Camila Fuentes", correo: "camila.fuentes@demo.cl", telefono: "+56 9 5555 1003", cargo: "Analista de Personas", familia: "Administración" },
-  { id: 4, nombre: "Tomás Pérez", correo: "tomas.perez@demo.cl", telefono: "+56 9 5555 1004", cargo: "Desarrollador de Software", familia: "Tecnología" }
-];
+function SinPermiso() {
+  return <Navigate to="/" replace />;
+}
 
-const initialRequests = [
-  { id: 1, candidatoId: 1, candidato: "Valentina Soto", cargo: "Analista de Datos", familia: "Tecnología", fecha: "2026-10-01", estado: "Pendiente", responsable: "Carlos Muñoz", observaciones: "Solicitud creada para el proceso de selección." },
-  { id: 2, candidatoId: 2, candidato: "Martín Rojas", cargo: "Supervisor de Operaciones", familia: "Operaciones", fecha: "2026-09-29", estado: "En proceso", responsable: "Carlos Muñoz", observaciones: "Evaluación en curso." },
-  { id: 3, candidatoId: 3, candidato: "Camila Fuentes", cargo: "Analista de Personas", familia: "Administración", fecha: "2026-09-25", estado: "Finalizada", responsable: "Carlos Muñoz", observaciones: "Proceso completado.", fechaEvaluacion: "2026-09-30", resultado: "Evaluación registrada y finalizada.", evaluacion: "Se registraron los antecedentes generales del proceso." },
-  { id: 4, candidatoId: 4, candidato: "Tomás Pérez", cargo: "Desarrollador de Software", familia: "Tecnología", fecha: "2026-09-24", estado: "En proceso", responsable: "Carlos Muñoz", observaciones: "Pendiente de cierre de evaluación." }
-];
+function NoEncontrada() {
+  return (
+    <div className="container page-container">
+      <div className="empty-state content-card">La página que buscas no existe.</div>
+      <Link className="btn btn-outline-secondary mt-3" to="/">Volver al inicio</Link>
+    </div>
+  );
+}
+
+function Protegida({ usuario, aviso, onCerrarAviso, onLogout }) {
+  if (!usuario) return <Navigate to="/login" replace />;
+  return (
+    <div className="app-shell">
+      <AppNavbar usuario={usuario} onLogout={onLogout} />
+      <Aviso aviso={aviso} onCerrar={onCerrarAviso} />
+      <main className="page-content"><Outlet /></main>
+    </div>
+  );
+}
+
+function CandidatoEditar({ candidatos, onSave }) {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const candidato = candidatos.find((c) => c.id === Number(id));
+  if (!candidato) return <div className="container page-container"><div className="empty-state content-card">El candidato no existe.</div><Link className="btn btn-outline-secondary mt-3" to="/candidatos">Volver</Link></div>;
+  return <CandidateFormPage key={candidato.id} candidato={candidato} onSave={onSave} onCancel={() => navigate("/candidatos")} />;
+}
+
+function SolicitudNueva({ candidatos, onSave }) {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const inicial = candidatos.find((c) => c.id === Number(params.get("candidato")));
+  return <RequestFormPage candidatos={candidatos} candidatoInicial={inicial} evaluadores={["Carlos Muñoz"]} onSave={onSave} onCancel={() => navigate("/solicitudes")} />;
+}
+
+function SolicitudDetalle({ solicitudes, usuario }) {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const solicitud = solicitudes.find((s) => s.id === Number(id));
+  const volver = usuario.rol === EVALUADOR ? "/mis-solicitudes" : "/solicitudes";
+  return <RequestDetailPage solicitud={solicitud} usuario={usuario} onBack={() => navigate(volver)} onEvaluate={() => navigate(`/solicitudes/${id}/evaluacion`)} />;
+}
+
+function SolicitudEvaluacion({ solicitudes, usuario, onSave }) {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const solicitud = solicitudes.find((s) => s.id === Number(id));
+  // El permiso se evalúa solo al entrar: si se re-evaluara tras guardar (estado "Finalizada"),
+  // el guard redirigiría al detalle y pisaría la navegación a "Mis solicitudes".
+  const [bloqueada] = useState(() => !solicitud || solicitud.responsable !== usuario.nombre || solicitud.estado === "Finalizada");
+  if (bloqueada) return <Navigate to={`/solicitudes/${id}`} replace />;
+  return <EvaluationPage key={solicitud.id} solicitud={solicitud} onSave={onSave} onCancel={() => navigate(`/solicitudes/${id}`)} />;
+}
 
 function App() {
   const navigate = useNavigate();
-  const location = useLocation();
-
-  // Usuario simulado por defecto para que puedas entrar a cualquier URL sin que te rebote a Login
-  const [usuario, setUsuario] = useState({ nombre: "Daniela Rojas", rol: "Administrador académico" });
-  
+  const [usuario, setUsuario] = useState(null);
   const [candidatos, setCandidatos] = useState(initialCandidates);
   const [solicitudes, setSolicitudes] = useState(initialRequests);
-  const [candidatoEditar, setCandidatoEditar] = useState(null);
-  const [solicitudSeleccionada, setSolicitudSeleccionada] = useState(null);
+  const [aviso, setAviso] = useState(null);
 
-  const dashboardData = useMemo(() => ({
-    candidatos: candidatos.length,
-    pendientes: solicitudes.filter((s) => s.estado === "Pendiente").length,
-    proceso: solicitudes.filter((s) => s.estado === "En proceso").length,
-    finalizadas: solicitudes.filter((s) => s.estado === "Finalizada").length
-  }), [candidatos, solicitudes]);
+  useEffect(() => {
+    if (!aviso) return undefined;
+    const t = setTimeout(() => setAviso(null), 5000);
+    return () => clearTimeout(t);
+  }, [aviso]);
 
-  function iniciarSesion(nombre, rol) { 
-    setUsuario({ nombre, rol }); 
-    navigate("/dashboard"); 
+  const dashboardData = useMemo(() => calcularIndicadores(candidatos, solicitudes), [candidatos, solicitudes]);
+
+  function iniciarSesion(nombre, rol) {
+    setUsuario({ nombre, rol });
+    navigate("/", { replace: true });
   }
 
-  function cerrarSesion() { 
-    setUsuario(null); 
-    navigate("/login"); 
+  function cerrarSesion() {
+    setUsuario(null);
+    setAviso(null);
+    navigate("/login", { replace: true });
   }
 
   function guardarCandidato(datos) {
-    if (datos.id) setCandidatos((actuales) => actuales.map((c) => c.id === datos.id ? datos : c));
-    else setCandidatos((actuales) => [...actuales, { ...datos, id: Date.now() }]);
-    setCandidatoEditar(null); 
+    if (datos.id) {
+      setCandidatos((actuales) => actuales.map((c) => (c.id === datos.id ? datos : c)));
+      setAviso({ tipo: "success", texto: `Candidato "${datos.nombre}" actualizado. (Simulación: los datos se guardan solo en memoria.)` });
+    } else {
+      setCandidatos((actuales) => [...actuales, { ...datos, id: siguienteId(actuales) }]);
+      setAviso({ tipo: "success", texto: `Candidato "${datos.nombre}" registrado. (Simulación: los datos se guardan solo en memoria.)` });
+    }
     navigate("/candidatos");
   }
 
   function crearSolicitud(datos) {
     const candidato = candidatos.find((c) => c.id === Number(datos.candidatoId));
-    const nueva = { id: Date.now(), candidatoId: candidato.id, candidato: candidato.nombre, cargo: datos.cargo, familia: candidato.familia, fecha: datos.fecha, estado: "Pendiente", responsable: datos.responsable, observaciones: datos.observaciones };
+    if (!candidato) return;
+    const nueva = {
+      id: siguienteId(solicitudes), candidatoId: candidato.id, candidato: candidato.nombre,
+      cargo: datos.cargo, familia: candidato.familia, fecha: datos.fecha, estado: "Pendiente",
+      responsable: datos.responsable, observaciones: datos.observaciones
+    };
     setSolicitudes((actuales) => [nueva, ...actuales]);
-    setCandidatoEditar(null); 
+    setAviso({ tipo: "success", texto: `Solicitud creada para ${candidato.nombre} con estado Pendiente. (Simulación: datos en memoria.)` });
     navigate("/solicitudes");
   }
 
-  function abrirSolicitud(solicitud) { 
-    setSolicitudSeleccionada(solicitud); 
-    navigate("/detalle"); 
-  }
-
   function guardarEvaluacion(datos) {
-    setSolicitudes((actuales) => actuales.map((s) => s.id === datos.id ? { ...s, ...datos } : s));
-    setSolicitudSeleccionada((actual) => ({ ...actual, ...datos }));
+    setSolicitudes((actuales) => actuales.map((s) => (s.id === datos.id ? { ...s, ...datos } : s)));
+    setAviso({ tipo: "success", texto: `Evaluación registrada. Estado actualizado a "${datos.estado}". (Simulación: datos en memoria.)` });
     navigate("/mis-solicitudes");
   }
 
-  function eliminarSolicitud(id) {
-  setSolicitudes((actuales) =>
-    actuales.filter((s) => s.id !== id)
-  );
-}
-
-function actualizarSolicitud(datosActualizados) {
-  setSolicitudes((actuales) =>
-    actuales.map((s) =>
-      s.id === datosActualizados.id
-        ? { ...s, ...datosActualizados }
-        : s
-    )
-  );
-}
-
-  // Obtener nombre de la página actual para la barra de navegación
-  const paginaActual = location.pathname.replace("/", "") || "dashboard";
+  const conRol = (roles, elemento) => (roles.includes(usuario?.rol) ? elemento : <SinPermiso />);
 
   return (
-    <div className="app-shell">
-      {usuario && (
-        <AppNavbar 
-          usuario={usuario} 
-          pagina={paginaActual} 
-          onNavigate={(target) => navigate(`/${target}`)} 
-          onLogout={cerrarSesion} 
-        />
-      )}
-
-      <main className="page-content">
-        <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/login" element={<LoginPage onLogin={iniciarSesion} />} />
-          <Route path="/dashboard" element={<DashboardPage usuario={usuario} data={dashboardData} solicitudes={solicitudes} onOpenRequest={abrirSolicitud} onNavigate={(target) => navigate(`/${target}`)} />} />
-          <Route path="/candidatos" element={<CandidatesPage candidatos={candidatos} solicitudes={solicitudes} onCreate={() => { setCandidatoEditar(null); navigate("/registrar-candidato"); }} onRequest={(c) => { setCandidatoEditar(c); navigate("/crear-solicitud"); }} onEdit={(c) => { setCandidatoEditar(c); navigate("/editar-candidato"); }} />} />
-          <Route path="/registrar-candidato" element={<CandidateFormPage candidato={candidatoEditar} onSave={guardarCandidato} onCancel={() => navigate("/candidatos")} />} />
-          <Route path="/editar-candidato" element={<CandidateFormPage candidato={candidatoEditar} onSave={guardarCandidato} onCancel={() => navigate("/candidatos")} />} />
-          <Route path="/solicitudes" element={<RequestsPage solicitudes={solicitudes} usuario={usuario} onCreate={() => navigate("/crear-solicitud")} onOpen={abrirSolicitud} onDelete={eliminarSolicitud} onUpdate={actualizarSolicitud}/>} />
-          <Route path="/crear-solicitud" element={<RequestFormPage candidatos={candidatos} candidatoInicial={candidatoEditar} evaluadores={["Carlos Muñoz"]} onSave={crearSolicitud} onCancel={() => { setCandidatoEditar(null); navigate("/solicitudes"); }} />} />
-          <Route path="/detalle" element={<RequestDetailPage solicitud={solicitudSeleccionada} usuario={usuario} onBack={() => navigate(usuario?.rol === "Profesional Evaluador" ? "/mis-solicitudes" : "/solicitudes")} onEvaluate={() => navigate("/evaluacion")} />} />
-          <Route path="/evaluacion" element={<EvaluationPage solicitud={solicitudSeleccionada} onSave={guardarEvaluacion} onCancel={() => navigate("/detalle")} />} />
-          <Route path="/mis-solicitudes" element={<RequestsPage solicitudes={solicitudes} usuario={usuario} soloAsignadas onOpen={abrirSolicitud} />} />
-          <Route path="/indicadores" element={<IndicatorsPage data={dashboardData} solicitudes={solicitudes} />} />
-          <Route path="/admin" element={<AdminPage usuarios={usuarios} candidatos={candidatos} solicitudes={solicitudes} />} />
-          <Route path="/administracion" element={<AdminPage usuarios={usuarios} candidatos={candidatos} solicitudes={solicitudes} />} />
-        </Routes>
-      </main>
-    </div>
+    <Routes>
+      <Route path="/login" element={usuario ? <Navigate to="/" replace /> : <LoginPage onLogin={iniciarSesion} />} />
+      <Route element={<Protegida usuario={usuario} aviso={aviso} onCerrarAviso={() => setAviso(null)} onLogout={cerrarSesion} />}>
+        <Route index element={<DashboardPage usuario={usuario} data={dashboardData} solicitudes={solicitudes} />} />
+        <Route path="candidatos" element={conRol([ANALISTA], <CandidatesPage candidatos={candidatos} solicitudes={solicitudes} />)} />
+        <Route path="candidatos/nuevo" element={conRol([ANALISTA], <CandidateFormPage candidato={null} onSave={guardarCandidato} onCancel={() => navigate("/candidatos")} />)} />
+        <Route path="candidatos/:id/editar" element={conRol([ANALISTA], <CandidatoEditar candidatos={candidatos} onSave={guardarCandidato} />)} />
+        <Route path="solicitudes" element={conRol([ANALISTA, ADMIN, JEFATURA], <RequestsPage solicitudes={solicitudes} usuario={usuario} />)} />
+        <Route path="solicitudes/nueva" element={conRol([ANALISTA], <SolicitudNueva candidatos={candidatos} onSave={crearSolicitud} />)} />
+        <Route path="solicitudes/:id" element={<SolicitudDetalle solicitudes={solicitudes} usuario={usuario} />} />
+        <Route path="solicitudes/:id/evaluacion" element={conRol([EVALUADOR], <SolicitudEvaluacion solicitudes={solicitudes} usuario={usuario} onSave={guardarEvaluacion} />)} />
+        <Route path="mis-solicitudes" element={conRol([EVALUADOR], <RequestsPage solicitudes={solicitudes} usuario={usuario} soloAsignadas />)} />
+        <Route path="indicadores" element={<IndicatorsPage data={dashboardData} solicitudes={solicitudes} />} />
+        <Route path="administracion" element={conRol([ADMIN], <AdminPage usuarios={usuarios} candidatos={candidatos} solicitudes={solicitudes} />)} />
+        <Route path="*" element={<NoEncontrada />} />
+      </Route>
+    </Routes>
   );
 }
 

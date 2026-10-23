@@ -1,6 +1,8 @@
+import { Link } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge";
+import { formatearId } from "../utils/filters";
 
-function DashboardPage({ usuario, data, solicitudes, onOpenRequest, onNavigate }) {
+function DashboardPage({ usuario, data, solicitudes }) {
   const solicitudesVisibles = usuario.rol === "Profesional Evaluador"
     ? solicitudes.filter((s) => s.responsable === usuario.nombre)
     : solicitudes;
@@ -34,7 +36,7 @@ function DashboardPage({ usuario, data, solicitudes, onOpenRequest, onNavigate }
           <div className="content-card h-100">
             <div className="card-heading">
               <div><p className="eyebrow mb-1">SEGUIMIENTO</p><h2>Solicitudes recientes</h2></div>
-              <button className="btn btn-sm btn-outline-primary" onClick={() => onNavigate(esEvaluador ? "mis-solicitudes" : "solicitudes")}>{esEvaluador ? "Ver mis solicitudes" : "Ver todas"}</button>
+              <Link className="btn btn-sm btn-outline-primary" to={esEvaluador ? "/mis-solicitudes" : "/solicitudes"}>{esEvaluador ? "Ver mis solicitudes" : "Ver todas"}</Link>
             </div>
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
@@ -42,9 +44,9 @@ function DashboardPage({ usuario, data, solicitudes, onOpenRequest, onNavigate }
                 <tbody>
                   {recientes.map((solicitud) => (
                     <tr key={solicitud.id}>
-                      <td><strong>{solicitud.candidato}</strong><small className="d-block text-secondary">Solicitud #{String(solicitud.id).padStart(3, "0")}</small></td>
+                      <td><strong>{solicitud.candidato}</strong><small className="d-block text-secondary">Solicitud #{formatearId(solicitud.id)}</small></td>
                       <td>{solicitud.cargo}</td><td><StatusBadge estado={solicitud.estado} /></td><td>{solicitud.fecha}</td>
-                      <td className="text-end"><button className="btn btn-sm btn-light border" onClick={() => onOpenRequest(solicitud)}>Ver</button></td>
+                      <td className="text-end"><Link className="btn btn-sm btn-light border" to={`/solicitudes/${solicitud.id}`}>Ver</Link></td>
                     </tr>
                   ))}
                 </tbody>

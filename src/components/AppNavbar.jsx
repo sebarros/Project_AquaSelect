@@ -1,6 +1,9 @@
-function AppNavbar({ usuario, pagina, onNavigate, onLogout }) {
-  function irA(destino) {
-    onNavigate(destino);
+import { Link, NavLink, useLocation } from "react-router-dom";
+
+function AppNavbar({ usuario, onLogout }) {
+  const { pathname } = useLocation();
+
+  function cerrarMenu() {
     const menu = document.getElementById("menuPrincipal");
     if (menu?.classList.contains("show")) {
       window.bootstrap?.Collapse.getOrCreateInstance(menu).hide();
@@ -10,18 +13,21 @@ function AppNavbar({ usuario, pagina, onNavigate, onLogout }) {
   const esAnalista = usuario.rol === "Analista de Reclutamiento";
   const esEvaluador = usuario.rol === "Profesional Evaluador";
   const esAdmin = usuario.rol === "Administrador académico";
-  const esJefatura = usuario.rol === "Jefatura / Contraparte";
+
+  const clase = ({ isActive }) => `nav-link ${isActive ? "active" : ""}`;
+  // "Solicitudes" también queda activa en el detalle y la evaluación abiertos desde ese listado.
+  const enMisSolicitudes = esEvaluador && pathname.startsWith("/solicitudes/");
 
   return (
     <nav className="navbar navbar-expand-lg app-navbar">
       <div className="container app-navbar-inner">
-        <button className="brand-button" onClick={() => irA("dashboard")}>
+        <Link className="brand-button" to="/" onClick={cerrarMenu}>
           <span className="brand-mark">AS</span>
           <span>
             <strong>AquaSelect</strong>
             <small>Evaluaciones psicolaborales</small>
           </span>
-        </button>
+        </Link>
 
         <button
           className="navbar-toggler"
@@ -36,29 +42,23 @@ function AppNavbar({ usuario, pagina, onNavigate, onLogout }) {
         </button>
 
         <div className="collapse navbar-collapse" id="menuPrincipal">
-          <div className="navbar-nav ms-auto align-items-lg-center gap-lg-1">
-            <button className={`nav-link ${pagina === "dashboard" ? "active" : ""}`} onClick={() => irA("dashboard")}>Inicio</button>
+          <div className="navbar-nav ms-auto align-items-lg-center gap-lg-1" onClick={cerrarMenu}>
+            <NavLink end to="/" className={clase}>Inicio</NavLink>
 
             {esAnalista && (
               <>
-                <button className={`nav-link ${pagina.includes("candidato") ? "active" : ""}`} onClick={() => irA("candidatos")}>Candidatos</button>
-                <button className={`nav-link ${["solicitudes", "crear-solicitud", "detalle", "evaluacion"].includes(pagina) ? "active" : ""}`} onClick={() => irA("solicitudes")}>Solicitudes</button>
+                <NavLink to="/candidatos" className={clase}>Candidatos</NavLink>
+                <NavLink to="/solicitudes" className={clase}>Solicitudes</NavLink>
               </>
             )}
 
             {esEvaluador && (
-              <button className={`nav-link ${["mis-solicitudes", "detalle", "evaluacion"].includes(pagina) ? "active" : ""}`} onClick={() => irA("mis-solicitudes")}>Mis solicitudes</button>
+              <NavLink to="/mis-solicitudes" className={({ isActive }) => `nav-link ${isActive || enMisSolicitudes ? "active" : ""}`}>Mis solicitudes</NavLink>
             )}
 
-            {esAdmin && (
-              <button className={`nav-link ${pagina === "administracion" ? "active" : ""}`} onClick={() => irA("administracion")}>Administración</button>
-            )}
+            {esAdmin && <NavLink to="/administracion" className={clase}>Administración</NavLink>}
 
-            {esJefatura && (
-              <button className={`nav-link ${pagina === "indicadores" ? "active" : ""}`} onClick={() => irA("indicadores")}>Indicadores</button>
-            )}
-
-            {!esJefatura && <button className={`nav-link ${pagina === "indicadores" ? "active" : ""}`} onClick={() => irA("indicadores")}>Indicadores</button>}
+            <NavLink to="/indicadores" className={clase}>Indicadores</NavLink>
 
             <div className="user-menu ms-lg-3">
               <div className="user-avatar">{usuario.nombre.charAt(0)}</div>

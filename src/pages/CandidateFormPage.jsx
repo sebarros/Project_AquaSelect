@@ -1,21 +1,31 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import Campo, { claseControl } from "../components/Campo";
+import { validarCandidato, esValido } from "../utils/validators";
 
 const vacio = { nombre: "", correo: "", telefono: "", cargo: "", familia: "" };
 
 function CandidateFormPage({ candidato, onSave, onCancel }) {
   const [form, setForm] = useState(candidato || vacio);
-  useEffect(() => setForm(candidato || vacio), [candidato]);
+  const [enviado, setEnviado] = useState(false);
+  const errores = validarCandidato(form);
+  const visibles = enviado ? errores : {};
+
   function cambiar(campo, valor) { setForm((actual) => ({ ...actual, [campo]: valor })); }
-  function guardar(event) { event.preventDefault(); onSave(form); }
+  function guardar(event) {
+    event.preventDefault();
+    setEnviado(true);
+    if (!esValido(errores)) return;
+    onSave({ ...form, nombre: form.nombre.trim(), correo: form.correo.trim() });
+  }
 
   return <div className="container page-container narrow-page">
     <div className="page-header"><div><p className="eyebrow">CANDIDATOS</p><h1>{candidato ? "Editar candidato" : "Registrar candidato"}</h1><p>Ingresa solo la información ficticia necesaria para el MVP.</p></div></div>
-    <div className="content-card"><div className="card-body p-4 p-md-5"><form onSubmit={guardar}><div className="row g-3">
-      <div className="col-md-6"><label className="form-label">Nombre completo</label><input className="form-control" value={form.nombre} onChange={(e) => cambiar("nombre", e.target.value)} required /></div>
-      <div className="col-md-6"><label className="form-label">Correo</label><input className="form-control" type="email" value={form.correo} onChange={(e) => cambiar("correo", e.target.value)} required /></div>
-      <div className="col-md-6"><label className="form-label">Teléfono</label><input className="form-control" value={form.telefono} onChange={(e) => cambiar("telefono", e.target.value)} required /></div>
-      <div className="col-md-6"><label className="form-label">Cargo al que postula</label><input className="form-control" value={form.cargo} onChange={(e) => cambiar("cargo", e.target.value)} required /></div>
-      <div className="col-md-6"><label className="form-label">Familia de cargo</label><input className="form-control" value={form.familia} onChange={(e) => cambiar("familia", e.target.value)} required /></div>
+    <div className="content-card"><div className="card-body p-4 p-md-5"><form onSubmit={guardar} noValidate><div className="row g-3">
+      <Campo id="nombre" label="Nombre completo" error={visibles.nombre}><input id="nombre" className={claseControl("form-control", visibles.nombre)} value={form.nombre} onChange={(e) => cambiar("nombre", e.target.value)} /></Campo>
+      <Campo id="correo" label="Correo" error={visibles.correo}><input id="correo" className={claseControl("form-control", visibles.correo)} type="email" value={form.correo} onChange={(e) => cambiar("correo", e.target.value)} /></Campo>
+      <Campo id="telefono" label="Teléfono" error={visibles.telefono}><input id="telefono" className={claseControl("form-control", visibles.telefono)} value={form.telefono} onChange={(e) => cambiar("telefono", e.target.value)} placeholder="+56 9 5555 1234" /></Campo>
+      <Campo id="cargo" label="Cargo al que postula" error={visibles.cargo}><input id="cargo" className={claseControl("form-control", visibles.cargo)} value={form.cargo} onChange={(e) => cambiar("cargo", e.target.value)} /></Campo>
+      <Campo id="familia" label="Familia de cargo" error={visibles.familia}><input id="familia" className={claseControl("form-control", visibles.familia)} value={form.familia} onChange={(e) => cambiar("familia", e.target.value)} /></Campo>
     </div><div className="action-buttons mt-4"><button className="btn btn-primary">Guardar candidato</button><button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancelar</button></div></form></div></div>
   </div>;
 }

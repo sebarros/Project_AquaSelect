@@ -1,4 +1,6 @@
 import { useState } from "react";
+import Campo, { claseControl } from "../components/Campo";
+import { validarLogin, esValido } from "../utils/validators";
 
 const perfiles = [
   { nombre: "Ana Torres", rol: "Analista de Reclutamiento", descripcion: "Gestiona candidatos y crea solicitudes." },
@@ -10,10 +12,14 @@ const perfiles = [
 function LoginPage({ onLogin }) {
   const [perfil, setPerfil] = useState(perfiles[0].rol);
   const [password, setPassword] = useState("1234");
+  const [enviado, setEnviado] = useState(false);
   const usuario = perfiles.find((item) => item.rol === perfil);
+  const errores = enviado ? validarLogin({ password }) : {};
 
   function ingresar(event) {
     event.preventDefault();
+    setEnviado(true);
+    if (!esValido(validarLogin({ password }))) return;
     onLogin(usuario.nombre, usuario.rol);
   }
 
@@ -25,28 +31,27 @@ function LoginPage({ onLogin }) {
       <div className="login-wrapper">
         <section className="login-intro">
           <div className="brand-mark brand-mark-large">AS</div>
-          <p className="eyebrow">MVP · AQUACHILE</p>
+          <p className="eyebrow">AQUASELECT · AQUACHILE</p>
           <h1>Gestión de evaluaciones psicolaborales</h1>
           <p>
             Una plataforma para centralizar candidatos, solicitudes, responsables,
             estados y antecedentes básicos del proceso de evaluación.
           </p>
           <div className="login-flow">
-            <span>Candidato</span><b>→</b><span>Solicitud</span><b>→</b><span>Evaluación</span>
           </div>
         </section>
 
         <section className="login-card">
           <div className="login-card-header">
-            <p className="eyebrow">ACCESO DE DEMOSTRACIÓN</p>
+            <p className="eyebrow">ACCESO AL SISTEMA</p>
             <h2>Iniciar sesión</h2>
-            <p>Selecciona un perfil ficticio para probar los permisos del MVP.</p>
+            <p>Selecciona un perfil para ingresar al sistema.</p>
           </div>
 
-          <form onSubmit={ingresar}>
+          <form onSubmit={ingresar} noValidate>
             <div className="mb-3">
-              <label className="form-label">Perfil de acceso</label>
-              <select className="form-select form-select-lg" value={perfil} onChange={(e) => setPerfil(e.target.value)}>
+              <label className="form-label" htmlFor="perfil">Perfil de acceso</label>
+              <select id="perfil" className="form-select form-select-lg" value={perfil} onChange={(e) => setPerfil(e.target.value)}>
                 {perfiles.map((item) => <option key={item.rol} value={item.rol}>{item.rol}</option>)}
               </select>
             </div>
@@ -59,12 +64,9 @@ function LoginPage({ onLogin }) {
               </div>
             </div>
 
-            <div className="mb-4">
-              <label className="form-label">Contraseña de demostración</label>
-              <input className="form-control form-control-lg" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-              <small className="form-hint">Usa 1234 para la demostración.</small>
-            </div>
-
+            <Campo id="password" label="Contraseña" className="mb-4" error={errores.password}>
+              <input id="password" className={claseControl("form-control form-control-lg", errores.password)} type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Campo>
             <button className="btn btn-primary btn-lg w-100">Ingresar al sistema</button>
           </form>
 
