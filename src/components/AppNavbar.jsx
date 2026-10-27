@@ -12,10 +12,9 @@ function AppNavbar({ usuario, onLogout }) {
 
   const esAnalista = usuario.rol === "Analista de Reclutamiento";
   const esEvaluador = usuario.rol === "Profesional Evaluador";
-  const esAdmin = usuario.rol === "Administrador académico";
 
   const clase = ({ isActive }) => `nav-link ${isActive ? "active" : ""}`;
-  // "Solicitudes" también queda activa en el detalle y la evaluación abiertos desde ese listado.
+  // "Mis solicitudes" también queda activa en la pantalla de evaluación abierta desde ese listado.
   const enMisSolicitudes = esEvaluador && pathname.startsWith("/solicitudes/");
 
   return (
@@ -38,7 +37,7 @@ function AppNavbar({ usuario, onLogout }) {
           aria-expanded="false"
           aria-label="Abrir menú"
         >
-          <span className="navbar-toggler-icon"></span>
+          <svg className="hamburguesa" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></svg>
         </button>
 
         <div className="collapse navbar-collapse" id="menuPrincipal">
@@ -55,8 +54,6 @@ function AppNavbar({ usuario, onLogout }) {
             {esEvaluador && (
               <NavLink to="/mis-solicitudes" className={({ isActive }) => `nav-link ${isActive || enMisSolicitudes ? "active" : ""}`}>Mis solicitudes</NavLink>
             )}
-
-            {esAdmin && <NavLink to="/administracion" className={clase}>Administración</NavLink>}
 
             <NavLink to="/indicadores" className={clase}>Indicadores</NavLink>
 

@@ -27,8 +27,15 @@ describe("filtrarSolicitudes", () => {
     expect(filtrarSolicitudes(initialRequests, { estado: "En proceso" })).toHaveLength(2);
     expect(filtrarSolicitudes(initialRequests, { estado: "Finalizada" })).toHaveLength(1);
   });
-  it("filtra por fecha exacta", () => {
-    expect(filtrarSolicitudes(initialRequests, { fecha: "2026-09-29" }).map((s) => s.id)).toEqual([2]);
+  it("filtra por rango de fechas (inicio y fin, ambos inclusivos)", () => {
+    expect(filtrarSolicitudes(initialRequests, { fechaDesde: "2026-09-25", fechaHasta: "2026-09-29" }).map((s) => s.id).sort()).toEqual([2, 3]);
+  });
+  it("acepta solo fecha de inicio o solo fecha de fin", () => {
+    expect(filtrarSolicitudes(initialRequests, { fechaDesde: "2026-09-30" }).map((s) => s.id)).toEqual([1]);
+    expect(filtrarSolicitudes(initialRequests, { fechaHasta: "2026-09-24" }).map((s) => s.id)).toEqual([4]);
+  });
+  it("un rango invertido no devuelve resultados", () => {
+    expect(filtrarSolicitudes(initialRequests, { fechaDesde: "2026-10-05", fechaHasta: "2026-09-01" })).toEqual([]);
   });
   it("soloDe limita a las solicitudes asignadas al evaluador", () => {
     const lista = [...initialRequests, { ...initialRequests[0], id: 99, responsable: "Otra Persona" }];

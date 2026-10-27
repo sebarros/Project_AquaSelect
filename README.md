@@ -1,165 +1,137 @@
-# AquaSelect 
-<img src="docs/img/logo-aquaselect.png" alt="Logo AquaSelect" width="150" style="border-radius: 20px;">
+ <p align="center">
+  <img src="docs/img/encabezado-aquaselect.png" width="100%" alt="AquaSelect — Gestión de evaluaciones psicolaborales" />
+</p>
 
-### MVP web para la gestión de evaluaciones psicolaborales
+<h1 align="center">AquaSelect</h1>
 
-AquaSelect es una aplicación web orientada a **centralizar y organizar el proceso de evaluación psicolaboral** dentro del área de Reclutamiento y Selección de AquaChile.
+<p align="center">
+  Plataforma web para la gestión de evaluaciones psicolaborales
+</p>
 
-El sistema permite registrar candidatos, crear solicitudes de evaluación, consultar solicitudes asignadas y registrar información básica de las evaluaciones, facilitando el seguimiento del proceso en un solo lugar.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Bootstrap_5-7952B3?logo=bootstrap&logoColor=white" alt="Bootstrap 5" />
+  <img src="https://img.shields.io/badge/React_Router-CA4245?logo=reactrouter&logoColor=white" alt="React Router" />
+  <img src="https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white" alt="Vitest" />
+</p>
 
-# Propósito
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-Academic_MVP-0D9488" alt="Academic MVP" />
+  <img src="https://img.shields.io/badge/Tests-71_Passing-6E9F18" alt="Tests passing" />
+</p>
 
-El propósito de AquaSelect es **digitalizar y facilitar el seguimiento administrativo de las evaluaciones psicolaborales**, reduciendo la dispersión de información y permitiendo consultar el avance de cada solicitud.
+---
 
-El flujo principal del sistema corresponde a:
+## Overview
 
-**Candidato → Solicitud de evaluación → Evaluación → Actualización de estado**
+**AquaSelect** es un MVP académico desarrollado para mejorar la gestión de evaluaciones psicolaborales en los procesos de reclutamiento y selección de AquaChile.
 
-De esta forma, el Analista de Reclutamiento puede registrar candidatos y generar solicitudes, mientras que el Profesional Evaluador puede revisar las solicitudes asignadas y registrar la información correspondiente a la evaluación.
+La plataforma centraliza la información de candidatos, permite gestionar solicitudes de evaluación y registrar resultados, ofreciendo una interfaz organizada para apoyar el seguimiento de los procesos de selección.
 
-# Usuarios
+## Features
 
-AquaSelect contempla dos roles principales dentro del MVP:
+- **Candidate Management** — Registro, consulta y edición de candidatos.
+- **Evaluation Requests** — Creación y seguimiento de solicitudes de evaluación.
+- **Psychological Evaluations** — Registro de resultados y observaciones.
+- **Role-Based Interfaces** — Acceso a funcionalidades según el perfil seleccionado.
+- **Search & Filtering** — Búsqueda y organización de la información.
+- **Indicators Dashboard** — Visualización de indicadores del proceso.
+- **Responsive Interface** — Diseño adaptable a distintos tamaños de pantalla.
 
-| Rol | Función |
-| --- | --- |
-| **Analista de Reclutamiento** | Registra y edita candidatos, crea solicitudes de evaluación, consulta información y utiliza filtros. |
-| **Profesional Evaluador** | Consulta las solicitudes asignadas, revisa antecedentes, registra la fecha, observaciones y resultado general de la evaluación y actualiza el estado. |
-
-El acceso por rol permite limitar las acciones disponibles según las responsabilidades definidas para cada usuario.
-
-# Flujo de usuario
-
-<img src="docs/img/flujo-usuario-uml.png" alt="Flujo de usuario UML" width="900" style="border-radius: 10px;">
-
-# Pantallas principales
-
-Las interfaces fueron definidas según las tareas necesarias para completar el flujo principal del MVP.
-
-| Pantalla | Descripción |
-| --- | --- |
-| **Inicio de sesión** | Permite ingresar al sistema según el usuario y rol correspondiente. |
-| **Dashboard** | Muestra un resumen general del proceso e indicadores principales. |
-| **Tabla de candidatos** | Permite consultar, buscar y filtrar candidatos registrados. |
-| **Registrar candidato** | Permite registrar los datos principales de un candidato ficticio. |
-| **Editar candidato** | Permite modificar la información principal del candidato. |
-| **Solicitudes** | Permite consultar y realizar seguimiento de las solicitudes. |
-| **Crear solicitud** | Permite generar una nueva solicitud de evaluación psicolaboral. |
-| **Detalle de solicitud** | Permite consultar la información consolidada de una solicitud. |
-| **Mis solicitudes** | Permite al evaluador consultar las solicitudes que tiene asignadas. |
-| **Evaluación psicolaboral** | Permite registrar fecha, observaciones, resultado general y estado. |
-| **Indicadores** | Permite visualizar información general sobre el proceso y sus estados. |
-
-# Funcionalidades principales
-
-- Inicio de sesión y validación de acceso.
-- Registro de candidatos.
-- Edición y consulta de candidatos.
-- Creación de solicitudes de evaluación.
-- Asociación de candidato, cargo, fecha y responsable.
-- Consulta y filtrado de solicitudes.
-- Consulta de solicitudes asignadas al evaluador.
-- Registro de fecha de evaluación.
-- Registro de observaciones y resultado general.
-- Actualización de estados.
-- Visualización de indicadores generales.
-- Validación de formularios y manejo de errores básicos.
-
-# Diseño y responsividad
-
-AquaSelect utiliza una interfaz **formal, limpia y corporativa**, basada principalmente en tonos azulados para transmitir orden y confianza.
-
-El diseño considera:
-
-- Interfaz responsive para computador, tablet y móvil.
-- Navegación simple y clara.
-- Tarjetas e indicadores para información resumida.
-- Tablas para la consulta de registros.
-- Formularios simples y ordenados.
-- Estados visuales para facilitar el seguimiento de las solicitudes.
-
-## Paleta de colores
-
-| Color | HEX | Uso |
-| --- | --- | --- |
-| Azul principal | `#1D4ED8` | Botones y elementos destacados |
-| Azul oscuro | `#0F172A` | Navegación y encabezados |
-| Azul claro | `#EFF6FF` | Fondos y elementos secundarios |
-| Fondo | `#F8FAFC` | Fondo general |
-| Texto | `#1E293B` | Títulos y contenido principal |
-| Verde | `#16A34A` | Estado finalizado |
-| Amarillo | `#D97706` | Estado en proceso |
-| Gris | `#64748B` | Estado pendiente y textos secundarios |
-
-# Tecnologías
+## Tech Stack
 
 | Tecnología | Uso |
-| --- | --- |
-| **React** | Desarrollo de la interfaz web |
-| **JavaScript** | Lógica de la aplicación |
-| **React Router 7** | Navegación entre vistas (rutas, rutas protegidas por rol y parámetros `:id`) |
-| **Bootstrap 5** | Diseño y responsividad |
-| **Vitest + Testing Library** | Pruebas automatizadas de lógica, componentes y flujos |
-| **HTML5 / CSS3** | Estructura y estilos |
-| **Git** | Control de versiones |
-| **GitHub** | Repositorio y colaboración |
+|---|---|
+| [React](https://react.dev/) | Construcción de interfaces mediante componentes |
+| [Vite](https://vite.dev/) | Entorno de desarrollo y compilación |
+| [Bootstrap 5](https://getbootstrap.com/) | Diseño y estilos responsive |
+| [React Router](https://reactrouter.com/) | Navegación entre páginas |
+| [Vitest](https://vitest.dev/) | Ejecución de pruebas automatizadas |
 
-# Estructura del proyecto
+## Getting Started
+
+### Prerequisites
+
+Antes de ejecutar el proyecto, asegúrate de tener instalado:
+
+- [Node.js](https://nodejs.org/)
+- npm, incluido con Node.js
+- Git
+
+### Installation
+
+Clona el repositorio y accede a la carpeta del proyecto:
+
+```bash
+git clone https://github.com/sebarros/Project_AquaSelect.git
+cd Project_AquaSelect
+npm install
+```
+
+### Development
+
+Inicia el servidor de desarrollo con:
+
+```bash
+npm run dev
+```
+
+Vite mostrará en la terminal la dirección local para abrir la aplicación en el navegador.
+
+## Testing & Build
+
+Ejecuta las pruebas automatizadas:
+
+```bash
+npm test
+```
+
+Genera la compilación de producción:
+
+```bash
+npm run build
+```
+
+Los archivos generados estarán disponibles en la carpeta `dist/`.
+
+## Project Structure
 
 ```text
-AquaSelect/
-├── src/
-│   ├── components/   # Reutilizables: AppNavbar, Campo, Aviso, StatusBadge
-│   ├── pages/        # Vistas: Login, Dashboard, Candidatos, Solicitudes, Evaluación...
-│   ├── data/         # Datos ficticios iniciales (initialData.js)
-│   ├── utils/        # Lógica pura: validators.js, filters.js, ids.js
-│   ├── test/         # Configuración de Vitest
-│   ├── App.jsx       # Estado global simulado + definición de rutas
-│   └── main.jsx      # BrowserRouter + render
-├── docs/
-│   └── evidencia/    # Evidencia de pruebas Vitest
-├── vite.config.js    # Vite + configuración de Vitest
-└── package.json
+src/
+├── components/   # Componentes reutilizables de la interfaz
+├── data/         # Datos de la aplicación
+├── pages/        # Páginas de la aplicación
+├── test/         # Archivos de pruebas
+├── utils/        # Funciones auxiliares y validaciones
+├── App.jsx       # Componente principal de la aplicación
+├── App.test.jsx  # Pruebas del componente principal
+├── index.css     # Estilos globales
+└── main.jsx      # Punto de entrada de la aplicación
 ```
 
-# Ejecución
+## Project Context
 
-```bash
-npm install
-npm run dev            # servidor de desarrollo (http://localhost:5173)
-npm run build          # build de producción
-```
+AquaSelect aborda la necesidad de organizar y digitalizar tareas relacionadas con las evaluaciones psicolaborales, reduciendo la dependencia de procesos manuales y facilitando el acceso a la información durante la selección de candidatos.
 
-Contraseña de demostración para todos los perfiles: `1234`.
+El proyecto se desarrolla como una **prueba de concepto académica** para la asignatura **Full Stack II**, con foco en la interfaz, los flujos de trabajo y la validación de funcionalidades.
 
-# Rutas (React Router)
+## Team Members
 
-| Ruta | Vista | Roles |
-| --- | --- | --- |
-| `/login` | Inicio de sesión | Público |
-| `/` | Dashboard | Todos |
-| `/candidatos`, `/candidatos/nuevo`, `/candidatos/:id/editar` | Gestión de candidatos | Analista |
-| `/solicitudes`, `/solicitudes/nueva?candidato=ID` | Listado y creación de solicitudes | Analista (listado también Administrador y Jefatura, solo lectura) |
-| `/solicitudes/:id` | Detalle de solicitud | Todos |
-| `/solicitudes/:id/evaluacion` | Registrar evaluación | Evaluador responsable |
-| `/mis-solicitudes` | Solicitudes asignadas | Evaluador |
-| `/indicadores` | Indicadores | Todos |
-| `/administracion` | Datos y catálogos del MVP | Administrador |
-| `*` | Página no encontrada | — |
+| Name | GitHub |
+|---|---|
+| Sebastián Barros | [@sebarros](https://github.com/sebarros) |
+| Sebastián Mansilla | [@seba-l1g](https://github.com/seba-l1g) |
+| Alonso Contreras | [@thealonsiiniix](https://github.com/thealonsiiniix) |
 
-Sin sesión, cualquier ruta protegida redirige a `/login`; con sesión pero sin el rol requerido, redirige al inicio.
+## Current Limitations
 
-# Pruebas automatizadas (Vitest)
+- Los datos se gestionan en memoria y no se conservan al recargar la aplicación.
+- El inicio de sesión es simulado; no implementa autenticación real.
+- No existe integración con una base de datos o servicios backend por el momento.
 
-```bash
-npm test               # ejecuta todas las pruebas una vez
-npm run test:watch     # modo observador
-npm run test:coverage  # con reporte de cobertura
-```
+## Project Status
 
-Resultado actual: **6 archivos de prueba, 45 pruebas, todas aprobadas**. El detalle de escenarios y cobertura está en [`docs/evidencia/pruebas-vitest.md`](docs/evidencia/pruebas-vitest.md).
+**Academic MVP · In development**
 
-# Alcance del MVP (datos simulados)
-
-- Los datos son **ficticios y se mantienen solo en memoria**: al recargar la página se restauran. Cada operación de guardado lo informa con un aviso en pantalla.
-- **Pendiente para la etapa Full Stack:** backend monolítico, base de datos, autenticación real y persistencia.
+Desarrollado en el contexto de la asignatura **Full Stack II**.

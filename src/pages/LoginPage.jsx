@@ -1,19 +1,20 @@
 import { useState } from "react";
 import Campo, { claseControl } from "../components/Campo";
 import { validarLogin, esValido } from "../utils/validators";
+import { usuarios } from "../data/initialData";
+import { ANALISTA, EVALUADOR } from "../data/roles";
 
-const perfiles = [
-  { nombre: "Ana Torres", rol: "Analista de Reclutamiento", descripcion: "Gestiona candidatos y crea solicitudes." },
-  { nombre: "Carlos Muñoz", rol: "Profesional Evaluador", descripcion: "Revisa solicitudes y registra evaluaciones." },
-  { nombre: "Daniela Rojas", rol: "Administrador académico", descripcion: "Gestiona datos y usuarios de prueba." },
-  { nombre: "Felipe Soto", rol: "Jefatura / Contraparte", descripcion: "Consulta indicadores y avance general." }
-];
+const descripciones = {
+  [ANALISTA]: "Gestiona candidatos y crea solicitudes.",
+  [EVALUADOR]: "Revisa solicitudes y registra evaluaciones."
+};
+const perfiles = usuarios.map((u) => ({ ...u, descripcion: descripciones[u.rol] }));
 
 function LoginPage({ onLogin }) {
-  const [perfil, setPerfil] = useState(perfiles[0].rol);
-  const [password, setPassword] = useState("1234");
+  const [perfil, setPerfil] = useState(perfiles[0].nombre);
+  const [password, setPassword] = useState("");
   const [enviado, setEnviado] = useState(false);
-  const usuario = perfiles.find((item) => item.rol === perfil);
+  const usuario = perfiles.find((item) => item.nombre === perfil);
   const errores = enviado ? validarLogin({ password }) : {};
 
   function ingresar(event) {
@@ -38,6 +39,7 @@ function LoginPage({ onLogin }) {
             estados y antecedentes básicos del proceso de evaluación.
           </p>
           <div className="login-flow">
+            <span>Candidato</span><b>→</b><span>Solicitud</span><b>→</b><span>Evaluación</span>
           </div>
         </section>
 
@@ -52,7 +54,7 @@ function LoginPage({ onLogin }) {
             <div className="mb-3">
               <label className="form-label" htmlFor="perfil">Perfil de acceso</label>
               <select id="perfil" className="form-select form-select-lg" value={perfil} onChange={(e) => setPerfil(e.target.value)}>
-                {perfiles.map((item) => <option key={item.rol} value={item.rol}>{item.rol}</option>)}
+                {perfiles.map((item) => <option key={item.nombre} value={item.nombre}>{item.nombre} · {item.rol}</option>)}
               </select>
             </div>
 
@@ -65,16 +67,16 @@ function LoginPage({ onLogin }) {
             </div>
 
             <Campo id="password" label="Contraseña" className="mb-4" error={errores.password}>
-              <input id="password" className={claseControl("form-control form-control-lg", errores.password)} type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <input id="password" className={claseControl("form-control form-control-lg", errores.password)} type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
             </Campo>
+
             <button className="btn btn-primary btn-lg w-100">Ingresar al sistema</button>
           </form>
 
-          <div className="login-note">Datos ficticios · Uso académico · Sin información real de candidatos</div>
+          <div className="login-note">Reclutamiento y selección · Evaluaciones · Gestión de talento</div>
         </section>
       </div>
     </main>
   );
 }
-
 export default LoginPage;

@@ -1,51 +1,113 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import RequestsPage from "./RequestsPage";
 import { initialRequests } from "../data/initialData";
 
 const analista = { nombre: "Ana Torres", rol: "Analista de Reclutamiento" };
-const jefatura = { nombre: "Felipe Soto", rol: "Jefatura / Contraparte" };
+const evaluador = { nombre: "Carlos Muñoz", rol: "Profesional Evaluador" };
 
 function renderPagina(props) {
   return render(<MemoryRouter><RequestsPage solicitudes={initialRequests} usuario={analista} {...props} /></MemoryRouter>);
 }
 const filasDatos = () => screen.getAllByRole("row").slice(1);
 
-describe("RequestsPage", () => {
+describe("RequestsPage · filtros", () => {
   it("lista todas las solicitudes con .map()", () => {
     renderPagina();
     expect(filasDatos()).toHaveLength(4);
   });
 
-  it("filtra por estado al cambiar el select", async () => {
+  it("cada filtro tiene un título que indica qué hace", () => {
     renderPagina();
-    await userEvent.selectOptions(screen.getByLabelText("Filtrar por estado"), "Finalizada");
+    expect(screen.getByLabelText("Búsqueda (candidato o cargo)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Estado de la solicitud")).toBeInTheDocument();
+    expect(screen.getByLabelText("Evaluador responsable")).toBeInTheDocument();
+    expect(screen.getByText("Fecha de solicitud (inicio y fin)")).toBeInTheDocument();
+  });
+
+  it("filtra por estado", async () => {
+    renderPagina();
+    await userEvent.selectOptions(screen.getByLabelText("Estado de la solicitud"), "Finalizada");
     expect(filasDatos()).toHaveLength(1);
     expect(within(filasDatos()[0]).getByText("Camila Fuentes")).toBeInTheDocument();
   });
 
-  it("busca por nombre de candidato", async () => {
+  it("filtra por rango de fechas en un mismo apartado (inicio y fin)", () => {
     renderPagina();
-    await userEvent.type(screen.getByLabelText("Buscar solicitud"), "tomás");
-    expect(filasDatos()).toHaveLength(1);
+    fireEvent.change(screen.getByLabelText("Fecha de inicio"), { target: { value: "2026-09-25" } });
+    fireEvent.change(screen.getByLabelText("Fecha de fin"), { target: { value: "2026-09-29" } });
+    expect(filasDatos()).toHaveLength(2);
   });
 
-  it("muestra mensaje vacío y 'Limpiar' restaura la lista", async () => {
+  it("la fecha de fin no permite elegir antes de la de inicio", () => {
     renderPagina();
-    await userEvent.type(screen.getByLabelText("Buscar solicitud"), "zzzz");
+    fireEvent.change(screen.getByLabelText("Fecha de inicio"), { target: { value: "2026-09-25" } });
+    expect(screen.getByLabelText("Fecha de fin")).toHaveAttribute("min", "2026-09-25");
+  });
+
+  it("busca por nombre y 'Limpiar' restaura la lista", async () => {
+    renderPagina();
+    await userEvent.type(screen.getByLabelText("Búsqueda (candidato o cargo)"), "zzzz");
     expect(screen.getByText(/No se encontraron solicitudes/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Limpiar" }));
     expect(filasDatos()).toHaveLength(4);
   });
 
-  it("renderizado condicional: el analista ve 'Crear solicitud' y la jefatura no", () => {
-    const { unmount } = renderPagina();
-    expect(screen.getByRole("link", { name: "+ Crear solicitud" })).toHaveAttribute("href", "/solicitudes/nueva");
-    unmount();
-    renderPagina({ usuario: jefatura });
+  it("el responsable ofrece a los 3 evaluadores", () => {
+    renderPagina();
+    const opciones = within(screen.getByLabelText("Evaluador responsable")).getAllByRole("option").map((o) => o.textContent);
+    expect(opciones).toEqual(expect.arrayContaining(["Carlos Muñoz", "Patricia Vega", "Rodrigo Núñez"]));
+  });
+});
+
+describe("RequestsPage · menú de acciones (3 puntitos)", () => {
+  it("no muestra botón 'Ver detalle'; cada fila tiene su menú", () => {
+    renderPagina();
+    expect(screen.queryByText("Ver detalle")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Acciones de la solicitud/ })).toHaveLength(4);
+  });
+
+  it("el analista ve Editar y Eliminar al abrir el menú", async () => {
+    renderPagina();
+    await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 001" }));
+    expect(screen.getByRole("menuitem", { name: "Editar" })).toHaveAttribute("href", "/solicitudes/1/editar");
+    expect(screen.getByRole("menuitem", { name: "Eliminar" })).toBeInTheDocument();
+  });
+
+  it("el menú se cierra con Escape", async () => {
+    renderPagina();
+    await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 001" }));
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("Eliminar pide confirmación y solo elimina al confirmar", async () => {
+    const onEliminar = vi.fn();
+    renderPagina({ onEliminar });
+    await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 002" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent(/Martín Rojas/);
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onEliminar).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 002" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }));
+    expect(onEliminar).toHaveBeenCalledWith(2);
+  });
+
+  it("el evaluador no ve Editar ni Eliminar: registra o consulta la evaluación", async () => {
+    renderPagina({ usuario: evaluador, soloAsignadas: true });
     expect(screen.queryByRole("link", { name: "+ Crear solicitud" })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Consultar" })).toHaveLength(4);
+    await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 001" }));
+    expect(screen.queryByRole("menuitem", { name: "Eliminar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Registrar evaluación" })).toHaveAttribute("href", "/solicitudes/1/evaluacion");
+
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 003" }));
+    expect(screen.getByRole("menuitem", { name: "Ver evaluación" })).toBeInTheDocument();
   });
 });

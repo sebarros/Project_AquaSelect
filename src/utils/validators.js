@@ -1,8 +1,11 @@
 // Validaciones puras de formularios: devuelven un objeto { campo: "mensaje" }.
 // Objeto vacío = formulario válido.
+import { hoyISO } from "./dates";
+
 const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const REGEX_TELEFONO = /^\+?[\d\s]{8,15}$/;
 const vacio = (v) => !String(v ?? "").trim();
+const MSG_FECHA_PASADA = "La fecha no puede ser anterior a hoy.";
 
 export function validarCandidato(f) {
   const e = {};
@@ -17,19 +20,21 @@ export function validarCandidato(f) {
   return e;
 }
 
-export function validarSolicitud(f, hoy = new Date().toISOString().slice(0, 10)) {
+// fechaOriginal: al editar se permite conservar la fecha ya guardada aunque sea anterior a hoy.
+export function validarSolicitud(f, hoy = hoyISO(), fechaOriginal = "") {
   const e = {};
   if (!f.candidatoId) e.candidatoId = "Selecciona un candidato.";
   if (vacio(f.cargo)) e.cargo = "El cargo es obligatorio.";
   if (vacio(f.fecha)) e.fecha = "La fecha es obligatoria.";
-  else if (f.fecha > hoy) e.fecha = "La fecha de solicitud no puede ser futura.";
+  else if (f.fecha < hoy && f.fecha !== fechaOriginal) e.fecha = MSG_FECHA_PASADA;
   if (vacio(f.responsable)) e.responsable = "Selecciona un responsable.";
   return e;
 }
 
-export function validarEvaluacion(f) {
+export function validarEvaluacion(f, hoy = hoyISO(), fechaOriginal = "") {
   const e = {};
   if (vacio(f.fechaEvaluacion)) e.fechaEvaluacion = "La fecha de evaluación es obligatoria.";
+  else if (f.fechaEvaluacion < hoy && f.fechaEvaluacion !== fechaOriginal) e.fechaEvaluacion = MSG_FECHA_PASADA;
   if (vacio(f.resultado)) e.resultado = "El resultado general es obligatorio.";
   else if (f.resultado.trim().length < 10) e.resultado = "Describe el resultado con al menos 10 caracteres.";
   if (vacio(f.evaluacion)) e.evaluacion = "Las observaciones son obligatorias.";
@@ -40,7 +45,7 @@ export function validarEvaluacion(f) {
 export function validarLogin(f) {
   const e = {};
   if (vacio(f.password)) e.password = "Ingresa la contraseña.";
-  else if (f.password !== "1234") e.password = "Contraseña incorrecta (en la demo es 1234).";
+  else if (f.password !== "1234") e.password = "Contraseña incorrecta.";
   return e;
 }
 

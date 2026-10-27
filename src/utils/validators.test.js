@@ -29,7 +29,7 @@ describe("validarCandidato", () => {
 });
 
 describe("validarSolicitud", () => {
-  const base = { candidatoId: 1, cargo: "Analista", fecha: "2026-10-01", responsable: "Carlos Muñoz" };
+  const base = { candidatoId: 1, cargo: "Analista", fecha: "2026-10-25", responsable: "Carlos Muñoz" };
 
   it("acepta una solicitud correcta", () => {
     expect(esValido(validarSolicitud(base, "2026-10-21"))).toBe(true);
@@ -41,8 +41,18 @@ describe("validarSolicitud", () => {
     expect(e.responsable).toBeDefined();
   });
 
-  it("rechaza fechas futuras", () => {
-    expect(validarSolicitud({ ...base, fecha: "2026-12-31" }, "2026-10-21").fecha).toMatch(/futura/i);
+  it("rechaza fechas anteriores a hoy", () => {
+    expect(validarSolicitud({ ...base, fecha: "2026-10-20" }, "2026-10-21").fecha).toMatch(/anterior a hoy/i);
+  });
+
+  it("acepta hoy y fechas futuras", () => {
+    expect(validarSolicitud({ ...base, fecha: "2026-10-21" }, "2026-10-21").fecha).toBeUndefined();
+    expect(validarSolicitud({ ...base, fecha: "2026-12-31" }, "2026-10-21").fecha).toBeUndefined();
+  });
+
+  it("al editar permite conservar la fecha original aunque ya sea pasada", () => {
+    expect(validarSolicitud({ ...base, fecha: "2026-10-01" }, "2026-10-21", "2026-10-01").fecha).toBeUndefined();
+    expect(validarSolicitud({ ...base, fecha: "2026-10-02" }, "2026-10-21", "2026-10-01").fecha).toBeDefined();
   });
 });
 
@@ -50,12 +60,16 @@ describe("validarEvaluacion", () => {
   const base = { fechaEvaluacion: "2026-10-20", resultado: "Resultado general favorable", evaluacion: "Sin observaciones", estado: "Finalizada" };
 
   it("acepta una evaluación completa", () => {
-    expect(esValido(validarEvaluacion(base))).toBe(true);
+    expect(esValido(validarEvaluacion(base, "2026-10-20"))).toBe(true);
+  });
+
+  it("rechaza una fecha de evaluación anterior a hoy", () => {
+    expect(validarEvaluacion({ ...base, fechaEvaluacion: "2026-10-19" }, "2026-10-20").fechaEvaluacion).toMatch(/anterior a hoy/i);
   });
 
   it("exige un resultado con descripción mínima", () => {
-    expect(validarEvaluacion({ ...base, resultado: "ok" }).resultado).toMatch(/10 caracteres/);
-    expect(validarEvaluacion({ ...base, resultado: "" }).resultado).toMatch(/obligatorio/i);
+    expect(validarEvaluacion({ ...base, resultado: "ok" }, "2026-10-20").resultado).toMatch(/10 caracteres/);
+    expect(validarEvaluacion({ ...base, resultado: "" }, "2026-10-20").resultado).toMatch(/obligatorio/i);
   });
 });
 

@@ -1,10 +1,14 @@
 // Datos ficticios (simulados). La integración con backend/BD corresponde a la etapa Full Stack.
+import { ANALISTA, EVALUADOR } from "./roles";
+
 export const usuarios = [
-  { nombre: "Ana Torres", rol: "Analista de Reclutamiento" },
-  { nombre: "Carlos Muñoz", rol: "Profesional Evaluador" },
-  { nombre: "Daniela Rojas", rol: "Administrador académico" },
-  { nombre: "Felipe Soto", rol: "Jefatura / Contraparte" }
+  { nombre: "Ana Torres", rol: ANALISTA },
+  { nombre: "Carlos Muñoz", rol: EVALUADOR },
+  { nombre: "Patricia Vega", rol: EVALUADOR },
+  { nombre: "Rodrigo Núñez", rol: EVALUADOR }
 ];
+
+export const evaluadores = usuarios.filter((u) => u.rol === EVALUADOR).map((u) => u.nombre);
 
 export const ESTADOS = ["Pendiente", "En proceso", "Finalizada"];
 

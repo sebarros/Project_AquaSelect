@@ -11,11 +11,14 @@ function CandidatesPage({ candidatos, solicitudes }) {
   return (
     <div className="container page-container">
       <div className="page-header"><div><p className="eyebrow">RECLUTAMIENTO</p><h1>Candidatos</h1><p>Personas registradas que participan en un proceso de selección.</p></div><Link className="btn btn-primary" to="/candidatos/nuevo">+ Registrar candidato</Link></div>
+
+      <div className="info-panel mb-4"><strong>¿Qué ocurre aquí?</strong><span>El candidato se registra primero. Luego puedes crear una solicitud de evaluación psicolaboral asociada a su cargo.</span></div>
+
       <div className="content-card">
         <div className="filter-row p-3 border-bottom">
-          <input className="form-control" aria-label="Buscar candidato" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por nombre o cargo" />
-          <select className="form-select" aria-label="Filtrar por familia" value={familia} onChange={(e) => setFamilia(e.target.value)}>{familias.map((item) => <option key={item}>{item}</option>)}</select>
-          <button className="btn btn-outline-secondary" onClick={() => { setBusqueda(""); setFamilia("Todas"); }}>Limpiar</button>
+          <div><label className="form-label filtro-titulo" htmlFor="c-busqueda">Búsqueda (nombre o cargo)</label><input id="c-busqueda" className="form-control" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Escribe para buscar" /></div>
+          <div><label className="form-label filtro-titulo" htmlFor="c-familia">Familia de cargo</label><select id="c-familia" className="form-select" value={familia} onChange={(e) => setFamilia(e.target.value)}>{familias.map((item) => <option key={item}>{item}</option>)}</select></div>
+          <div className="filtro-limpiar"><button type="button" className="btn btn-outline-secondary" onClick={() => { setBusqueda(""); setFamilia("Todas"); }}>Limpiar</button></div>
         </div>
         <div className="table-responsive"><table className="table table-hover align-middle mb-0">
           <thead><tr><th>Candidato</th><th>Cargo</th><th>Familia</th><th>Solicitudes</th><th>Acciones</th></tr></thead>
