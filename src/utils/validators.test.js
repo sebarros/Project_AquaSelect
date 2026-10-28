@@ -29,7 +29,7 @@ describe("validarCandidato", () => {
 });
 
 describe("validarSolicitud", () => {
-  const base = { candidatoId: 1, cargo: "Analista", fecha: "2026-10-25", responsable: "Carlos Muñoz" };
+  const base = { candidatoId: 1, cargo: "Analista", familia: "Tecnología", fecha: "2026-12-25", responsable: "Carlos Muñoz" };
 
   it("acepta una solicitud correcta", () => {
     expect(esValido(validarSolicitud(base, "2026-10-21"))).toBe(true);
@@ -74,11 +74,11 @@ describe("validarEvaluacion", () => {
 });
 
 describe("validarLogin", () => {
-  it("acepta la contraseña de demostración", () => {
-    expect(esValido(validarLogin({ password: "1234" }))).toBe(true);
+  it("acepta correo y contraseña de demostración", () => {
+    expect(esValido(validarLogin({ correo: "ana.torres@aquaselect.demo", password: "1234" }, [{ correo: "ana.torres@aquaselect.demo", password: "1234" }]))).toBe(true);
   });
   it("rechaza contraseña vacía o incorrecta", () => {
-    expect(validarLogin({ password: "" }).password).toBeDefined();
-    expect(validarLogin({ password: "abcd" }).password).toMatch(/incorrecta/i);
+    expect(validarLogin({ correo: "ana@demo.cl", password: "" }).password).toBeDefined();
+    expect(validarLogin({ correo: "ana@demo.cl", password: "abcd" }, [{ correo: "ana@demo.cl", password: "1234" }]).password).toMatch(/incorrectos/i);
   });
 });

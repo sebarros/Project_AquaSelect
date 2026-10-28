@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Campo, { claseControl } from "../components/Campo";
 import { validarCandidato, esValido } from "../utils/validators";
+import { CARGOS, FAMILIAS_CARGO } from "../data/cargos";
 
 const vacio = { nombre: "", correo: "", telefono: "", cargo: "", familia: "" };
 
@@ -27,8 +28,8 @@ function CandidateFormPage({ candidato, evaluadores = [], evaluadorActual = "", 
       <Campo id="nombre" label="Nombre completo" error={visibles.nombre}><input id="nombre" className={claseControl("form-control", visibles.nombre)} value={form.nombre} onChange={(e) => cambiar("nombre", e.target.value)} /></Campo>
       <Campo id="correo" label="Correo" error={visibles.correo}><input id="correo" className={claseControl("form-control", visibles.correo)} type="email" value={form.correo} onChange={(e) => cambiar("correo", e.target.value)} /></Campo>
       <Campo id="telefono" label="Teléfono" error={visibles.telefono}><input id="telefono" className={claseControl("form-control", visibles.telefono)} value={form.telefono} onChange={(e) => cambiar("telefono", e.target.value)} placeholder="+56 9 5555 1234" /></Campo>
-      <Campo id="cargo" label="Cargo al que postula" error={visibles.cargo}><input id="cargo" className={claseControl("form-control", visibles.cargo)} value={form.cargo} onChange={(e) => cambiar("cargo", e.target.value)} /></Campo>
-      <Campo id="familia" label="Familia de cargo" error={visibles.familia}><input id="familia" className={claseControl("form-control", visibles.familia)} value={form.familia} onChange={(e) => cambiar("familia", e.target.value)} /></Campo>
+      <Campo id="cargo" label="Cargo al que postula" error={visibles.cargo}><select id="cargo" className={claseControl("form-select", visibles.cargo)} value={form.cargo} onChange={(e) => cambiar("cargo", e.target.value)}><option value="">Selecciona un cargo</option>{CARGOS.map((item) => <option key={item} value={item}>{item}</option>)}</select></Campo>
+      <Campo id="familia" label="Familia de cargo" error={visibles.familia}><select id="familia" className={claseControl("form-select", visibles.familia)} value={form.familia} onChange={(e) => cambiar("familia", e.target.value)}><option value="">Selecciona una familia</option>{FAMILIAS_CARGO.map((item) => <option key={item} value={item}>{item}</option>)}</select></Campo>
       {candidato && (
         <Campo id="evaluador" label="Evaluador asignado">
           <select id="evaluador" className="form-select" value={evaluador} disabled={!puedeAsignar} onChange={(e) => setEvaluador(e.target.value)}>

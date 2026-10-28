@@ -24,7 +24,8 @@ function CandidatesPage({ candidatos, solicitudes }) {
           <thead><tr><th>Candidato</th><th>Cargo</th><th>Familia</th><th>Solicitudes</th><th>Acciones</th></tr></thead>
           <tbody>{filtrados.map((candidato) => {
             const cantidad = solicitudes.filter((s) => s.candidatoId === candidato.id).length;
-            return <tr key={candidato.id}><td><strong>{candidato.nombre}</strong><small className="d-block text-secondary">{candidato.correo}</small></td><td>{candidato.cargo}</td><td>{candidato.familia}</td><td><span className="count-pill">{cantidad}</span></td><td><div className="action-buttons justify-content-end"><Link className="btn btn-sm btn-primary" to={`/solicitudes/nueva?candidato=${candidato.id}`}>Nueva solicitud</Link><Link className="btn btn-sm btn-outline-secondary" to={`/candidatos/${candidato.id}/editar`}>Editar</Link></div></td></tr>;
+            const tieneSolicitud = cantidad > 0;
+            return <tr key={candidato.id}><td><strong>{candidato.nombre}</strong><small className="d-block text-secondary">{candidato.correo}</small></td><td>{candidato.cargo}</td><td>{candidato.familia}</td><td><span className="count-pill">{cantidad}</span></td><td><div className="action-buttons justify-content-end"><Link className={`btn btn-sm ${tieneSolicitud ? "btn-outline-secondary disabled" : "btn-primary"}`} to={tieneSolicitud ? "#" : `/solicitudes/nueva?candidato=${candidato.id}`} aria-disabled={tieneSolicitud} onClick={(e) => { if (tieneSolicitud) e.preventDefault(); }}>{tieneSolicitud ? "Solicitud registrada" : "Nueva solicitud"}</Link><Link className="btn btn-sm btn-outline-secondary" to={`/candidatos/${candidato.id}/editar`}>Editar</Link></div></td></tr>;
           })}</tbody>
         </table></div>
         {!filtrados.length && <div className="empty-state">No se encontraron candidatos.</div>}

@@ -190,3 +190,9 @@ a.brand-button { text-decoration: none; }
 .navbar-toggler { color: #fff; border-color: rgba(255,255,255,.35); padding: 5px 8px; }
 .navbar-toggler:focus { box-shadow: 0 0 0 .2rem rgba(255,255,255,.25); }
 .hamburguesa { display: block; }
+.filtro-subtitulo { display: block; margin: 0 0 5px; font-size: .7rem; font-weight: 600; color: #687887; }
+.filtro-separador { align-self: flex-end; padding-bottom: 11px; }
+.detail-field { height: 100%; padding: 13px 15px; border: 1px solid var(--border); border-radius: 10px; background: #f9fbfc; }
+.detail-field small { display: block; margin-bottom: 5px; color: #82909d; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.detail-field strong { display: block; color: var(--text); font-size: .88rem; font-weight: 600; }
+.form-select:disabled, .form-control:disabled { background-color: #f1f4f6; opacity: 1; color: #5c6c79; cursor: not-allowed; }

@@ -25,6 +25,7 @@ export function validarSolicitud(f, hoy = hoyISO(), fechaOriginal = "") {
   const e = {};
   if (!f.candidatoId) e.candidatoId = "Selecciona un candidato.";
   if (vacio(f.cargo)) e.cargo = "El cargo es obligatorio.";
+  if (vacio(f.familia)) e.familia = "La familia de cargo es obligatoria.";
   if (vacio(f.fecha)) e.fecha = "La fecha es obligatoria.";
   else if (f.fecha < hoy && f.fecha !== fechaOriginal) e.fecha = MSG_FECHA_PASADA;
   if (vacio(f.responsable)) e.responsable = "Selecciona un responsable.";
@@ -42,10 +43,12 @@ export function validarEvaluacion(f, hoy = hoyISO(), fechaOriginal = "") {
   return e;
 }
 
-export function validarLogin(f) {
+export function validarLogin(f, usuarios = []) {
   const e = {};
+  if (vacio(f.correo)) e.correo = "Ingresa tu correo.";
+  else if (!REGEX_CORREO.test(f.correo.trim())) e.correo = "Ingresa un correo válido.";
   if (vacio(f.password)) e.password = "Ingresa la contraseña.";
-  else if (f.password !== "1234") e.password = "Contraseña incorrecta.";
+  else if (usuarios.length && !usuarios.some((u) => u.correo === f.correo.trim() && u.password === f.password)) e.password = "Correo o contraseña incorrectos.";
   return e;
 }
 

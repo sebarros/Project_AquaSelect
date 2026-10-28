@@ -2,78 +2,46 @@ import { useState } from "react";
 import Campo, { claseControl } from "../components/Campo";
 import { validarLogin, esValido } from "../utils/validators";
 import { usuarios } from "../data/initialData";
-import { ANALISTA, EVALUADOR } from "../data/roles";
-
-const descripciones = {
-  [ANALISTA]: "Gestiona candidatos y crea solicitudes.",
-  [EVALUADOR]: "Revisa solicitudes y registra evaluaciones."
-};
-const perfiles = usuarios.map((u) => ({ ...u, descripcion: descripciones[u.rol] }));
 
 function LoginPage({ onLogin }) {
-  const [perfil, setPerfil] = useState(perfiles[0].nombre);
+  const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [enviado, setEnviado] = useState(false);
-  const usuario = perfiles.find((item) => item.nombre === perfil);
-  const errores = enviado ? validarLogin({ password }) : {};
+  const errores = enviado ? validarLogin({ correo, password }, usuarios) : {};
 
   function ingresar(event) {
     event.preventDefault();
     setEnviado(true);
-    if (!esValido(validarLogin({ password }))) return;
-    onLogin(usuario.nombre, usuario.rol);
+    const erroresActuales = validarLogin({ correo, password }, usuarios);
+    if (!esValido(erroresActuales)) return;
+    const usuario = usuarios.find((u) => u.correo === correo.trim() && u.password === password);
+    onLogin(usuario.nombre, usuario.rol, usuario.correo);
   }
 
   return (
     <main className="login-page">
       <div className="login-background-shape shape-one"></div>
       <div className="login-background-shape shape-two"></div>
-
       <div className="login-wrapper">
         <section className="login-intro">
           <div className="brand-mark brand-mark-large">AS</div>
           <p className="eyebrow">AQUASELECT · AQUACHILE</p>
           <h1>Gestión de evaluaciones psicolaborales</h1>
-          <p>
-            Una plataforma para centralizar candidatos, solicitudes, responsables,
-            estados y antecedentes básicos del proceso de evaluación.
-          </p>
-          <div className="login-flow">
-            <span>Candidato</span><b>→</b><span>Solicitud</span><b>→</b><span>Evaluación</span>
-          </div>
+          <p>Una plataforma para centralizar candidatos, solicitudes, responsables, estados y antecedentes básicos del proceso de evaluación.</p>
+          <div className="login-flow"><span>Candidato</span><b>→</b><span>Solicitud</span><b>→</b><span>Evaluación</span></div>
         </section>
-
         <section className="login-card">
-          <div className="login-card-header">
-            <p className="eyebrow">ACCESO AL SISTEMA</p>
-            <h2>Iniciar sesión</h2>
-            <p>Selecciona un perfil para ingresar al sistema.</p>
-          </div>
-
+          <div className="login-card-header"><p className="eyebrow">ACCESO AL SISTEMA</p><h2>Iniciar sesión</h2><p>Ingresa tu correo y contraseña. El sistema identifica automáticamente tu rol.</p></div>
           <form onSubmit={ingresar} noValidate>
-            <div className="mb-3">
-              <label className="form-label" htmlFor="perfil">Perfil de acceso</label>
-              <select id="perfil" className="form-select form-select-lg" value={perfil} onChange={(e) => setPerfil(e.target.value)}>
-                {perfiles.map((item) => <option key={item.nombre} value={item.nombre}>{item.nombre} · {item.rol}</option>)}
-              </select>
-            </div>
-
-            <div className="selected-profile mb-3">
-              <div className="profile-dot">{usuario.nombre.charAt(0)}</div>
-              <div>
-                <strong>{usuario.nombre}</strong>
-                <small>{usuario.descripcion}</small>
-              </div>
-            </div>
-
-            <Campo id="password" label="Contraseña" className="mb-4" error={errores.password}>
-              <input id="password" className={claseControl("form-control form-control-lg", errores.password)} type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Campo id="correo" label="Correo institucional" className="mb-3" error={errores.correo}>
+              <input id="correo" className={claseControl("form-control form-control-lg", errores.correo)} type="email" autoComplete="username" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="nombre@aquaselect.demo" />
             </Campo>
-
+            <Campo id="password" label="Contraseña" className="mb-4" error={errores.password}>
+              <input id="password" className={claseControl("form-control form-control-lg", errores.password)} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••" />
+            </Campo>
             <button className="btn btn-primary btn-lg w-100">Ingresar al sistema</button>
           </form>
-
-          <div className="login-note">Reclutamiento y selección · Evaluaciones · Gestión de talento</div>
+          <div className="login-note">Demo: contraseña <strong>1234</strong>. El rol se obtiene desde el correo registrado.</div>
         </section>
       </div>
     </main>

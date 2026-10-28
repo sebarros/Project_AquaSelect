@@ -27,8 +27,8 @@ describe("CandidateFormPage", () => {
     await userEvent.type(screen.getByLabelText("Nombre completo"), "Ana Prueba");
     await userEvent.type(screen.getByLabelText("Correo"), "ana@demo.cl");
     await userEvent.type(screen.getByLabelText("Teléfono"), "+56 9 5555 1234");
-    await userEvent.type(screen.getByLabelText("Cargo al que postula"), "Analista");
-    await userEvent.type(screen.getByLabelText("Familia de cargo"), "Tecnología");
+    await userEvent.selectOptions(screen.getByLabelText("Cargo al que postula"), "Analista de Datos");
+    await userEvent.selectOptions(screen.getByLabelText("Familia de cargo"), "Tecnología");
     await userEvent.click(screen.getByRole("button", { name: "Guardar candidato" }));
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ nombre: "Ana Prueba", correo: "ana@demo.cl" }));

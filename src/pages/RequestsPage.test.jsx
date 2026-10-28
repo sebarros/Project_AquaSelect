@@ -16,7 +16,7 @@ const filasDatos = () => screen.getAllByRole("row").slice(1);
 describe("RequestsPage · filtros", () => {
   it("lista todas las solicitudes con .map()", () => {
     renderPagina();
-    expect(filasDatos()).toHaveLength(4);
+    expect(filasDatos()).toHaveLength(12);
   });
 
   it("cada filtro tiene un título que indica qué hace", () => {
@@ -24,27 +24,29 @@ describe("RequestsPage · filtros", () => {
     expect(screen.getByLabelText("Búsqueda (candidato o cargo)")).toBeInTheDocument();
     expect(screen.getByLabelText("Estado de la solicitud")).toBeInTheDocument();
     expect(screen.getByLabelText("Evaluador responsable")).toBeInTheDocument();
-    expect(screen.getByText("Fecha de solicitud (inicio y fin)")).toBeInTheDocument();
+    expect(screen.getByText("Fecha de solicitud")).toBeInTheDocument();
+    expect(screen.getByLabelText("Fecha inicio")).toBeInTheDocument();
+    expect(screen.getByLabelText("Fecha fin")).toBeInTheDocument();
   });
 
   it("filtra por estado", async () => {
     renderPagina();
     await userEvent.selectOptions(screen.getByLabelText("Estado de la solicitud"), "Finalizada");
-    expect(filasDatos()).toHaveLength(1);
+    expect(filasDatos()).toHaveLength(3);
     expect(within(filasDatos()[0]).getByText("Camila Fuentes")).toBeInTheDocument();
   });
 
   it("filtra por rango de fechas en un mismo apartado (inicio y fin)", () => {
     renderPagina();
-    fireEvent.change(screen.getByLabelText("Fecha de inicio"), { target: { value: "2026-09-25" } });
-    fireEvent.change(screen.getByLabelText("Fecha de fin"), { target: { value: "2026-09-29" } });
+    fireEvent.change(screen.getByLabelText("Fecha inicio"), { target: { value: "2026-09-25" } });
+    fireEvent.change(screen.getByLabelText("Fecha fin"), { target: { value: "2026-09-29" } });
     expect(filasDatos()).toHaveLength(2);
   });
 
   it("la fecha de fin no permite elegir antes de la de inicio", () => {
     renderPagina();
-    fireEvent.change(screen.getByLabelText("Fecha de inicio"), { target: { value: "2026-09-25" } });
-    expect(screen.getByLabelText("Fecha de fin")).toHaveAttribute("min", "2026-09-25");
+    fireEvent.change(screen.getByLabelText("Fecha inicio"), { target: { value: "2026-09-25" } });
+    expect(screen.getByLabelText("Fecha fin")).toHaveAttribute("min", "2026-09-25");
   });
 
   it("busca por nombre y 'Limpiar' restaura la lista", async () => {
@@ -52,7 +54,7 @@ describe("RequestsPage · filtros", () => {
     await userEvent.type(screen.getByLabelText("Búsqueda (candidato o cargo)"), "zzzz");
     expect(screen.getByText(/No se encontraron solicitudes/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Limpiar" }));
-    expect(filasDatos()).toHaveLength(4);
+    expect(filasDatos()).toHaveLength(12);
   });
 
   it("el responsable ofrece a los 3 evaluadores", () => {
@@ -66,7 +68,7 @@ describe("RequestsPage · menú de acciones (3 puntitos)", () => {
   it("no muestra botón 'Ver detalle'; cada fila tiene su menú", () => {
     renderPagina();
     expect(screen.queryByText("Ver detalle")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /Acciones de la solicitud/ })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /Acciones de la solicitud/ })).toHaveLength(12);
   });
 
   it("el analista ve Editar y Eliminar al abrir el menú", async () => {
@@ -102,12 +104,10 @@ describe("RequestsPage · menú de acciones (3 puntitos)", () => {
   it("el evaluador no ve Editar ni Eliminar: registra o consulta la evaluación", async () => {
     renderPagina({ usuario: evaluador, soloAsignadas: true });
     expect(screen.queryByRole("link", { name: "+ Crear solicitud" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 001" }));
     expect(screen.queryByRole("menuitem", { name: "Eliminar" })).not.toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Registrar evaluación" })).toHaveAttribute("href", "/solicitudes/1/evaluacion");
-
-    await userEvent.keyboard("{Escape}");
-    await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 003" }));
-    expect(screen.getByRole("menuitem", { name: "Ver evaluación" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Registrar evaluación|Evaluación registrada/ })).toHaveLength(4);
+    await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 001" }));
+    expect(screen.getByRole("menuitem", { name: "Consultar" })).toHaveAttribute("href", "/mis-solicitudes/1/consultar");
+    expect(screen.queryByRole("menuitem", { name: "Registrar evaluación" })).not.toBeInTheDocument();
   });
 });
