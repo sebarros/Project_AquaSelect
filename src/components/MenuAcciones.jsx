@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-// Menú de "3 puntitos". El menú se posiciona con `fixed` para que no lo recorte
-// el contenedor `.table-responsive`, y se cierra al hacer clic fuera, con Escape o al hacer scroll.
 function MenuAcciones({ etiqueta, acciones }) {
   const [abierto, setAbierto] = useState(false);
   const [pos, setPos] = useState({});
@@ -11,8 +9,12 @@ function MenuAcciones({ etiqueta, acciones }) {
   useEffect(() => {
     if (!abierto) return undefined;
     const cerrar = () => setAbierto(false);
-    const clicFuera = (e) => { if (!raiz.current?.contains(e.target)) cerrar(); };
-    const tecla = (e) => { if (e.key === "Escape") cerrar(); };
+    const clicFuera = (e) => {
+      if (!raiz.current?.contains(e.target)) cerrar();
+    };
+    const tecla = (e) => {
+      if (e.key === "Escape") cerrar();
+    };
     document.addEventListener("mousedown", clicFuera);
     document.addEventListener("keydown", tecla);
     window.addEventListener("scroll", cerrar, true);
@@ -40,16 +42,48 @@ function MenuAcciones({ etiqueta, acciones }) {
 
   return (
     <div className="menu-acciones" ref={raiz}>
-      <button type="button" className="btn btn-sm btn-light border menu-acciones-boton" aria-label={etiqueta} aria-haspopup="menu" aria-expanded={abierto} onClick={alternar}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="8" cy="13" r="1.5" /></svg>
+      <button
+        type="button"
+        className="btn btn-sm btn-light border menu-acciones-boton"
+        aria-label={etiqueta}
+        aria-haspopup="menu"
+        aria-expanded={abierto}
+        onClick={alternar}
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <circle cx="8" cy="3" r="1.5" />
+          <circle cx="8" cy="8" r="1.5" />
+          <circle cx="8" cy="13" r="1.5" />
+        </svg>
       </button>
       {abierto && (
         <div className="menu-acciones-lista" role="menu" style={pos}>
-          {acciones.map((accion) => accion.to ? (
-            <Link key={accion.label} role="menuitem" className="menu-acciones-item" to={accion.to} onClick={() => setAbierto(false)}>{accion.label}</Link>
-          ) : (
-            <button key={accion.label} type="button" role="menuitem" className={`menu-acciones-item${accion.peligro ? " peligro" : ""}`} onClick={() => { setAbierto(false); accion.onClick(); }}>{accion.label}</button>
-          ))}
+          {acciones.map((accion) =>
+            accion.to ? (
+              <Link
+                key={accion.label}
+                role="menuitem"
+                className="menu-acciones-item"
+                to={accion.to}
+                onClick={() => setAbierto(false)}
+              >
+                {accion.label}
+              </Link>
+            ) : (
+              <button
+                key={accion.label}
+                type="button"
+                role="menuitem"
+                className={`menu-acciones-item${accion.peligro ? " peligro" : ""}`}
+                onClick={() => {
+                  setAbierto(false);
+                  accion.onClick();
+                }}
+              >
+                {accion.label}
+              </button>
+            )
+          )}
         </div>
       )}
     </div>

@@ -27,21 +27,42 @@ function LoginPage({ onLogin }) {
           <div className="brand-mark brand-mark-large">AS</div>
           <p className="eyebrow">AQUASELECT · AQUACHILE</p>
           <h1>Gestión de evaluaciones psicolaborales</h1>
-          <p>Una plataforma para centralizar candidatos, solicitudes, responsables, estados y antecedentes básicos del proceso de evaluación.</p>
-          <div className="login-flow"><span>Candidato</span><b>→</b><span>Solicitud</span><b>→</b><span>Evaluación</span></div>
+          <p>
+            Una plataforma para centralizar candidatos, solicitudes, responsables, estados y
+            antecedentes básicos del proceso de evaluación.
+          </p>
         </section>
         <section className="login-card">
-          <div className="login-card-header"><p className="eyebrow">ACCESO AL SISTEMA</p><h2>Iniciar sesión</h2><p>Ingresa tu correo y contraseña. El sistema identifica automáticamente tu rol.</p></div>
+          <div className="login-card-header">
+            <p className="eyebrow">ACCESO AL SISTEMA</p>
+            <h2>Iniciar sesión</h2>
+            <p>Ingresa tu correo y contraseña. El sistema identifica automáticamente tu rol.</p>
+          </div>
           <form onSubmit={ingresar} noValidate>
             <Campo id="correo" label="Correo institucional" className="mb-3" error={errores.correo}>
-              <input id="correo" className={claseControl("form-control form-control-lg", errores.correo)} type="email" autoComplete="username" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="nombre@aquaselect.demo" />
+              <input
+                id="correo"
+                className={claseControl("form-control form-control-lg", errores.correo)}
+                type="email"
+                autoComplete="username"
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+                placeholder=""
+              />
             </Campo>
             <Campo id="password" label="Contraseña" className="mb-4" error={errores.password}>
-              <input id="password" className={claseControl("form-control form-control-lg", errores.password)} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••" />
+              <input
+                id="password"
+                className={claseControl("form-control form-control-lg", errores.password)}
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••"
+              />
             </Campo>
             <button className="btn btn-primary btn-lg w-100">Ingresar al sistema</button>
           </form>
-          <div className="login-note">Demo: contraseña <strong>1234</strong>. El rol se obtiene desde el correo registrado.</div>
         </section>
       </div>
     </main>

@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 
+
 function AppNavbar({ usuario, onLogout }) {
   const { pathname } = useLocation();
 
@@ -14,7 +15,7 @@ function AppNavbar({ usuario, onLogout }) {
   const esEvaluador = usuario.rol === "Profesional Evaluador";
 
   const clase = ({ isActive }) => `nav-link ${isActive ? "active" : ""}`;
-  // "Mis solicitudes" también queda activa en la pantalla de evaluación abierta desde ese listado.
+
   const enMisSolicitudes = esEvaluador && pathname.startsWith("/solicitudes/");
 
   return (
@@ -37,25 +38,54 @@ function AppNavbar({ usuario, onLogout }) {
           aria-expanded="false"
           aria-label="Abrir menú"
         >
-          <svg className="hamburguesa" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></svg>
+          <svg
+            className="hamburguesa"
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
         </button>
 
         <div className="collapse navbar-collapse" id="menuPrincipal">
           <div className="navbar-nav ms-auto align-items-lg-center gap-lg-1" onClick={cerrarMenu}>
-            <NavLink end to="/" className={clase}>Inicio</NavLink>
+            <NavLink end to="/" className={clase}>
+              Inicio
+            </NavLink>
 
             {esAnalista && (
               <>
-                <NavLink to="/candidatos" className={clase}>Candidatos</NavLink>
-                <NavLink to="/solicitudes" className={clase}>Solicitudes</NavLink>
+                <NavLink to="/candidatos" className={clase}>
+                  Candidatos
+                </NavLink>
+                <NavLink to="/solicitudes" className={clase}>
+                  Solicitudes
+                </NavLink>
               </>
             )}
 
             {esEvaluador && (
-              <NavLink to="/mis-solicitudes" className={({ isActive }) => `nav-link ${isActive || enMisSolicitudes ? "active" : ""}`}>Mis solicitudes</NavLink>
+              <NavLink
+                to="/mis-solicitudes"
+                className={({ isActive }) =>
+                  `nav-link ${isActive || enMisSolicitudes ? "active" : ""}`
+                }
+              >
+                Mis solicitudes
+              </NavLink>
             )}
 
-            <NavLink to="/indicadores" className={clase}>Indicadores</NavLink>
+            <NavLink to="/indicadores" className={clase}>
+              Indicadores
+            </NavLink>
 
             <div className="user-menu ms-lg-3">
               <div className="user-avatar">{usuario.nombre.charAt(0)}</div>
@@ -65,7 +95,9 @@ function AppNavbar({ usuario, onLogout }) {
               </div>
             </div>
 
-            <button className="btn btn-outline-light btn-sm logout-button" onClick={onLogout}>Cerrar sesión</button>
+            <button className="btn btn-outline-light btn-sm logout-button" onClick={onLogout}>
+              Cerrar sesión
+            </button>
           </div>
         </div>
       </div>

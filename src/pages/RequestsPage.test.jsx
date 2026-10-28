@@ -9,7 +9,11 @@ const analista = { nombre: "Ana Torres", rol: "Analista de Reclutamiento" };
 const evaluador = { nombre: "Carlos Muñoz", rol: "Profesional Evaluador" };
 
 function renderPagina(props) {
-  return render(<MemoryRouter><RequestsPage solicitudes={initialRequests} usuario={analista} {...props} /></MemoryRouter>);
+  return render(
+    <MemoryRouter>
+      <RequestsPage solicitudes={initialRequests} usuario={analista} {...props} />
+    </MemoryRouter>
+  );
 }
 const filasDatos = () => screen.getAllByRole("row").slice(1);
 
@@ -59,8 +63,12 @@ describe("RequestsPage · filtros", () => {
 
   it("el responsable ofrece a los 3 evaluadores", () => {
     renderPagina();
-    const opciones = within(screen.getByLabelText("Evaluador responsable")).getAllByRole("option").map((o) => o.textContent);
-    expect(opciones).toEqual(expect.arrayContaining(["Carlos Muñoz", "Patricia Vega", "Rodrigo Núñez"]));
+    const opciones = within(screen.getByLabelText("Evaluador responsable"))
+      .getAllByRole("option")
+      .map((o) => o.textContent);
+    expect(opciones).toEqual(
+      expect.arrayContaining(["Carlos Muñoz", "Patricia Vega", "Rodrigo Núñez"])
+    );
   });
 });
 
@@ -74,7 +82,10 @@ describe("RequestsPage · menú de acciones (3 puntitos)", () => {
   it("el analista ve Editar y Eliminar al abrir el menú", async () => {
     renderPagina();
     await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 001" }));
-    expect(screen.getByRole("menuitem", { name: "Editar" })).toHaveAttribute("href", "/solicitudes/1/editar");
+    expect(screen.getByRole("menuitem", { name: "Editar" })).toHaveAttribute(
+      "href",
+      "/solicitudes/1/editar"
+    );
     expect(screen.getByRole("menuitem", { name: "Eliminar" })).toBeInTheDocument();
   });
 
@@ -97,7 +108,9 @@ describe("RequestsPage · menú de acciones (3 puntitos)", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 002" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }));
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" })
+    );
     expect(onEliminar).toHaveBeenCalledWith(2);
   });
 
@@ -105,9 +118,16 @@ describe("RequestsPage · menú de acciones (3 puntitos)", () => {
     renderPagina({ usuario: evaluador, soloAsignadas: true });
     expect(screen.queryByRole("link", { name: "+ Crear solicitud" })).not.toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Eliminar" })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /Registrar evaluación|Evaluación registrada/ })).toHaveLength(4);
+    expect(
+      screen.getAllByRole("link", { name: /Registrar evaluación|Evaluación registrada/ })
+    ).toHaveLength(4);
     await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 001" }));
-    expect(screen.getByRole("menuitem", { name: "Consultar" })).toHaveAttribute("href", "/mis-solicitudes/1/consultar");
-    expect(screen.queryByRole("menuitem", { name: "Registrar evaluación" })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Consultar" })).toHaveAttribute(
+      "href",
+      "/mis-solicitudes/1/consultar"
+    );
+    expect(
+      screen.queryByRole("menuitem", { name: "Registrar evaluación" })
+    ).not.toBeInTheDocument();
   });
 });

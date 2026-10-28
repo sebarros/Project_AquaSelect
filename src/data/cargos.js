@@ -1,4 +1,3 @@
-// Datos ficticios para los campos de cargo y familia de cargo.
 export const FAMILIAS_CARGO = [
   "Tecnología",
   "Operaciones",

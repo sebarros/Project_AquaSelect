@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { Navigate, Outlet, Route, Routes, Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams
+} from "react-router-dom";
 import AppNavbar from "./components/AppNavbar";
 import Aviso from "./components/Aviso";
 import LoginPage from "./pages/LoginPage";
@@ -25,7 +34,9 @@ function NoEncontrada() {
   return (
     <div className="container page-container">
       <div className="empty-state content-card">La página que buscas no existe.</div>
-      <Link className="btn btn-outline-secondary mt-3" to="/">Volver al inicio</Link>
+      <Link className="btn btn-outline-secondary mt-3" to="/">
+        Volver al inicio
+      </Link>
     </div>
   );
 }
@@ -36,7 +47,9 @@ function Protegida({ usuario, aviso, onCerrarAviso, onLogout }) {
     <div className="app-shell">
       <AppNavbar usuario={usuario} onLogout={onLogout} />
       <Aviso aviso={aviso} onCerrar={onCerrarAviso} />
-      <main className="page-content"><Outlet /></main>
+      <main className="page-content">
+        <Outlet />
+      </main>
     </div>
   );
 }
@@ -45,28 +58,72 @@ function CandidatoEditar({ candidatos, solicitudes, onSave }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const candidato = candidatos.find((c) => c.id === Number(id));
-  if (!candidato) return <div className="container page-container"><div className="empty-state content-card">El candidato no existe.</div><Link className="btn btn-outline-secondary mt-3" to="/candidatos">Volver</Link></div>;
-  const activa = solicitudes.find((s) => s.candidatoId === candidato.id && s.estado !== "Finalizada");
-  return <CandidateFormPage key={candidato.id} candidato={candidato} evaluadores={evaluadores} evaluadorActual={activa?.responsable || ""} onSave={onSave} onCancel={() => navigate("/candidatos")} />;
+  if (!candidato)
+    return (
+      <div className="container page-container">
+        <div className="empty-state content-card">El candidato no existe.</div>
+        <Link className="btn btn-outline-secondary mt-3" to="/candidatos">
+          Volver
+        </Link>
+      </div>
+    );
+  const activa = solicitudes.find(
+    (s) => s.candidatoId === candidato.id && s.estado !== "Finalizada"
+  );
+  return (
+    <CandidateFormPage
+      key={candidato.id}
+      candidato={candidato}
+      evaluadores={evaluadores}
+      evaluadorActual={activa?.responsable || ""}
+      onSave={onSave}
+      onCancel={() => navigate("/candidatos")}
+    />
+  );
 }
 
 function SolicitudNueva({ candidatos, solicitudes, onSave }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const inicial = candidatos.find((c) => c.id === Number(params.get("candidato")));
-  return <RequestFormPage candidatos={candidatos} candidatoInicial={inicial} solicitudes={solicitudes} evaluadores={evaluadores} onSave={onSave} onCancel={() => navigate("/solicitudes")} />;
+  return (
+    <RequestFormPage
+      candidatos={candidatos}
+      candidatoInicial={inicial}
+      solicitudes={solicitudes}
+      evaluadores={evaluadores}
+      onSave={onSave}
+      onCancel={() => navigate("/solicitudes")}
+    />
+  );
 }
 
 function SolicitudEditar({ candidatos, solicitudes, onSave }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const solicitud = solicitudes.find((s) => s.id === Number(id));
-  if (!solicitud) return <div className="container page-container"><div className="empty-state content-card">La solicitud no existe.</div><Link className="btn btn-outline-secondary mt-3" to="/solicitudes">Volver</Link></div>;
-  return <RequestFormPage key={solicitud.id} candidatos={candidatos} solicitud={solicitud} solicitudes={solicitudes} evaluadores={evaluadores} onSave={onSave} onCancel={() => navigate("/solicitudes")} />;
+  if (!solicitud)
+    return (
+      <div className="container page-container">
+        <div className="empty-state content-card">La solicitud no existe.</div>
+        <Link className="btn btn-outline-secondary mt-3" to="/solicitudes">
+          Volver
+        </Link>
+      </div>
+    );
+  return (
+    <RequestFormPage
+      key={solicitud.id}
+      candidatos={candidatos}
+      solicitud={solicitud}
+      solicitudes={solicitudes}
+      evaluadores={evaluadores}
+      onSave={onSave}
+      onCancel={() => navigate("/solicitudes")}
+    />
+  );
 }
 
-// El permiso se evalúa solo al entrar: si se re-evaluara tras guardar (estado "Finalizada"),
-// el guard pisaría la navegación a "Mis solicitudes". `key` reinicia el guard al cambiar de solicitud.
 function EvaluacionGuard({ solicitud, usuario, onSave }) {
   const navigate = useNavigate();
   const [acceso] = useState(() => {
@@ -74,7 +131,14 @@ function EvaluacionGuard({ solicitud, usuario, onSave }) {
     return solicitud.estado === "Finalizada" ? "lectura" : "edicion";
   });
   if (acceso === "denegado") return <Navigate to="/mis-solicitudes" replace />;
-  return <EvaluationPage solicitud={solicitud} soloLectura={acceso === "lectura"} onSave={onSave} onCancel={() => navigate("/mis-solicitudes")} />;
+  return (
+    <EvaluationPage
+      solicitud={solicitud}
+      soloLectura={acceso === "lectura"}
+      onSave={onSave}
+      onCancel={() => navigate("/mis-solicitudes")}
+    />
+  );
 }
 
 function SolicitudConsulta({ solicitudes, candidatos }) {
@@ -82,17 +146,58 @@ function SolicitudConsulta({ solicitudes, candidatos }) {
   const navigate = useNavigate();
   const solicitud = solicitudes.find((s) => s.id === Number(id));
   const candidato = solicitud ? candidatos.find((c) => c.id === solicitud.candidatoId) : null;
-  if (!solicitud) return <div className="container page-container"><div className="empty-state content-card">La solicitud no existe.</div><Link className="btn btn-outline-secondary mt-3" to="/mis-solicitudes">Volver</Link></div>;
+  if (!solicitud)
+    return (
+      <div className="container page-container">
+        <div className="empty-state content-card">La solicitud no existe.</div>
+        <Link className="btn btn-outline-secondary mt-3" to="/mis-solicitudes">
+          Volver
+        </Link>
+      </div>
+    );
   const campos = [
-    ["ID de solicitud", formatearId(solicitud.id)], ["Candidato", solicitud.candidato], ["Correo del candidato", candidato?.correo || "No disponible"],
-    ["Teléfono", candidato?.telefono || "No disponible"], ["Cargo", solicitud.cargo], ["Familia de cargo", solicitud.familia], ["Fecha de solicitud", solicitud.fecha],
-    ["Estado", solicitud.estado], ["Evaluador responsable", solicitud.responsable], ["Observaciones de la solicitud", solicitud.observaciones || "Sin observaciones"],
-    ["Fecha de evaluación", solicitud.fechaEvaluacion || "Pendiente"], ["Resultado", solicitud.resultado || "Pendiente"], ["Observaciones de evaluación", solicitud.evaluacion || "Pendiente"]
+    ["ID de solicitud", formatearId(solicitud.id)],
+    ["Candidato", solicitud.candidato],
+    ["Correo del candidato", candidato?.correo || "No disponible"],
+    ["Teléfono", candidato?.telefono || "No disponible"],
+    ["Cargo", solicitud.cargo],
+    ["Familia de cargo", solicitud.familia],
+    ["Fecha de solicitud", solicitud.fecha],
+    ["Estado", solicitud.estado],
+    ["Evaluador responsable", solicitud.responsable],
+    ["Observaciones de la solicitud", solicitud.observaciones || "Sin observaciones"],
+    ["Fecha de evaluación", solicitud.fechaEvaluacion || "Pendiente"],
+    ["Resultado", solicitud.resultado || "Pendiente"],
+    ["Observaciones de evaluación", solicitud.evaluacion || "Pendiente"]
   ];
-  return <div className="container page-container">
-    <div className="page-header"><div><p className="eyebrow">MIS SOLICITUDES</p><h1>Consultar solicitud #{formatearId(solicitud.id)}</h1><p>Detalle completo de la solicitud y sus antecedentes.</p></div><button className="btn btn-outline-secondary" onClick={() => navigate("/mis-solicitudes")}>Volver</button></div>
-    <div className="content-card"><div className="card-body p-4 p-md-5"><div className="row g-3">{campos.map(([label, value]) => <div className="col-md-6" key={label}><div className="detail-field"><small>{label}</small><strong>{value}</strong></div></div>)}</div></div></div>
-  </div>;
+  return (
+    <div className="container page-container">
+      <div className="page-header">
+        <div>
+          <p className="eyebrow">MIS SOLICITUDES</p>
+          <h1>Consultar solicitud #{formatearId(solicitud.id)}</h1>
+          <p>Detalle completo de la solicitud y sus antecedentes.</p>
+        </div>
+        <button className="btn btn-outline-secondary" onClick={() => navigate("/mis-solicitudes")}>
+          Volver
+        </button>
+      </div>
+      <div className="content-card">
+        <div className="card-body p-4 p-md-5">
+          <div className="row g-3">
+            {campos.map(([label, value]) => (
+              <div className="col-md-6" key={label}>
+                <div className="detail-field">
+                  <small>{label}</small>
+                  <strong>{value}</strong>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function SolicitudEvaluacion({ solicitudes, usuario, onSave }) {
@@ -114,7 +219,10 @@ function App() {
     return () => clearTimeout(t);
   }, [aviso]);
 
-  const dashboardData = useMemo(() => calcularIndicadores(candidatos, solicitudes), [candidatos, solicitudes]);
+  const dashboardData = useMemo(
+    () => calcularIndicadores(candidatos, solicitudes),
+    [candidatos, solicitudes]
+  );
 
   function iniciarSesion(nombre, rol, correo) {
     setUsuario({ nombre, rol, correo });
@@ -131,17 +239,31 @@ function App() {
     const { evaluador, ...candidato } = datos;
     if (candidato.id) {
       setCandidatos((actuales) => actuales.map((c) => (c.id === candidato.id ? candidato : c)));
-      // Mantiene coherentes las solicitudes del candidato y, si se eligió, reasigna el evaluador de las activas.
-      setSolicitudes((actuales) => actuales.map((s) => {
-        if (s.candidatoId !== candidato.id) return s;
-        const activa = s.estado !== "Finalizada";
-        return { ...s, candidato: candidato.nombre, cargo: candidato.cargo, familia: candidato.familia, ...(evaluador && activa ? { responsable: evaluador } : {}) };
-      }));
+
+      setSolicitudes((actuales) =>
+        actuales.map((s) => {
+          if (s.candidatoId !== candidato.id) return s;
+          const activa = s.estado !== "Finalizada";
+          return {
+            ...s,
+            candidato: candidato.nombre,
+            cargo: candidato.cargo,
+            familia: candidato.familia,
+            ...(evaluador && activa ? { responsable: evaluador } : {})
+          };
+        })
+      );
       const extra = evaluador ? ` Evaluador asignado: ${evaluador}.` : "";
-      setAviso({ tipo: "success", texto: `Candidato "${candidato.nombre}" actualizado.${extra} ${SIMULACION}` });
+      setAviso({
+        tipo: "success",
+        texto: `Candidato "${candidato.nombre}" actualizado.${extra} ${SIMULACION}`
+      });
     } else {
       setCandidatos((actuales) => [...actuales, { ...candidato, id: siguienteId(actuales) }]);
-      setAviso({ tipo: "success", texto: `Candidato "${candidato.nombre}" registrado. ${SIMULACION}` });
+      setAviso({
+        tipo: "success",
+        texto: `Candidato "${candidato.nombre}" registrado. ${SIMULACION}`
+      });
     }
     navigate("/candidatos");
   }
@@ -150,23 +272,52 @@ function App() {
     if (!datos.id) {
       const yaExiste = solicitudes.some((s) => s.candidatoId === Number(datos.candidatoId));
       if (yaExiste) {
-        setAviso({ tipo: "warning", texto: "Este candidato ya tiene una solicitud registrada. No se puede crear otra solicitud para el mismo candidato." });
+        setAviso({
+          tipo: "warning",
+          texto:
+            "Este candidato ya tiene una solicitud registrada. No se puede crear otra solicitud para el mismo candidato."
+        });
         return;
       }
     }
     if (datos.id) {
-      setSolicitudes((actuales) => actuales.map((s) => (s.id === datos.id ? { ...s, cargo: datos.cargo, familia: datos.familia, fecha: datos.fecha, responsable: datos.responsable, observaciones: datos.observaciones } : s)));
-      setAviso({ tipo: "success", texto: `Solicitud #${formatearId(datos.id)} actualizada. ${SIMULACION}` });
+      setSolicitudes((actuales) =>
+        actuales.map((s) =>
+          s.id === datos.id
+            ? {
+                ...s,
+                cargo: datos.cargo,
+                familia: datos.familia,
+                fecha: datos.fecha,
+                responsable: datos.responsable,
+                observaciones: datos.observaciones
+              }
+            : s
+        )
+      );
+      setAviso({
+        tipo: "success",
+        texto: `Solicitud #${formatearId(datos.id)} actualizada. ${SIMULACION}`
+      });
     } else {
       const candidato = candidatos.find((c) => c.id === Number(datos.candidatoId));
       if (!candidato) return;
       const nueva = {
-        id: siguienteId(solicitudes), candidatoId: candidato.id, candidato: candidato.nombre,
-        cargo: datos.cargo, familia: datos.familia || candidato.familia, fecha: datos.fecha, estado: "Pendiente",
-        responsable: datos.responsable, observaciones: datos.observaciones
+        id: siguienteId(solicitudes),
+        candidatoId: candidato.id,
+        candidato: candidato.nombre,
+        cargo: datos.cargo,
+        familia: datos.familia || candidato.familia,
+        fecha: datos.fecha,
+        estado: "Pendiente",
+        responsable: datos.responsable,
+        observaciones: datos.observaciones
       };
       setSolicitudes((actuales) => [nueva, ...actuales]);
-      setAviso({ tipo: "success", texto: `Solicitud creada para ${candidato.nombre} con estado Pendiente. ${SIMULACION}` });
+      setAviso({
+        tipo: "success",
+        texto: `Solicitud creada para ${candidato.nombre} con estado Pendiente. ${SIMULACION}`
+      });
     }
     navigate("/solicitudes");
   }
@@ -178,7 +329,10 @@ function App() {
 
   function guardarEvaluacion(datos) {
     setSolicitudes((actuales) => actuales.map((s) => (s.id === datos.id ? { ...s, ...datos } : s)));
-    setAviso({ tipo: "success", texto: `Evaluación registrada. Estado actualizado a "${datos.estado}". ${SIMULACION}` });
+    setAviso({
+      tipo: "success",
+      texto: `Evaluación registrada. Estado actualizado a "${datos.estado}". ${SIMULACION}`
+    });
     navigate("/mis-solicitudes");
   }
 
@@ -186,19 +340,117 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/login" element={usuario ? <Navigate to="/" replace /> : <LoginPage onLogin={iniciarSesion} />} />
-      <Route element={<Protegida usuario={usuario} aviso={aviso} onCerrarAviso={() => setAviso(null)} onLogout={cerrarSesion} />}>
-        <Route index element={<DashboardPage usuario={usuario} data={dashboardData} solicitudes={solicitudes} />} />
-        <Route path="candidatos" element={conRol([ANALISTA], <CandidatesPage candidatos={candidatos} solicitudes={solicitudes} />)} />
-        <Route path="candidatos/nuevo" element={conRol([ANALISTA], <CandidateFormPage candidato={null} onSave={guardarCandidato} onCancel={() => navigate("/candidatos")} />)} />
-        <Route path="candidatos/:id/editar" element={conRol([ANALISTA], <CandidatoEditar candidatos={candidatos} solicitudes={solicitudes} onSave={guardarCandidato} />)} />
-        <Route path="solicitudes" element={conRol([ANALISTA], <RequestsPage solicitudes={solicitudes} usuario={usuario} onEliminar={eliminarSolicitud} />)} />
-        <Route path="solicitudes/nueva" element={conRol([ANALISTA], <SolicitudNueva candidatos={candidatos} solicitudes={solicitudes} onSave={guardarSolicitud} />)} />
-        <Route path="solicitudes/:id/editar" element={conRol([ANALISTA], <SolicitudEditar candidatos={candidatos} solicitudes={solicitudes} onSave={guardarSolicitud} />)} />
-        <Route path="solicitudes/:id/evaluacion" element={conRol([EVALUADOR], <SolicitudEvaluacion solicitudes={solicitudes} usuario={usuario} onSave={guardarEvaluacion} />)} />
-        <Route path="mis-solicitudes/:id/consultar" element={conRol([EVALUADOR], <SolicitudConsulta solicitudes={solicitudes} candidatos={candidatos} />)} />
-        <Route path="mis-solicitudes" element={conRol([EVALUADOR], <RequestsPage solicitudes={solicitudes} usuario={usuario} soloAsignadas />)} />
-        <Route path="indicadores" element={<IndicatorsPage data={dashboardData} solicitudes={solicitudes} />} />
+      <Route
+        path="/login"
+        element={usuario ? <Navigate to="/" replace /> : <LoginPage onLogin={iniciarSesion} />}
+      />
+      <Route
+        element={
+          <Protegida
+            usuario={usuario}
+            aviso={aviso}
+            onCerrarAviso={() => setAviso(null)}
+            onLogout={cerrarSesion}
+          />
+        }
+      >
+        <Route
+          index
+          element={
+            <DashboardPage usuario={usuario} data={dashboardData} solicitudes={solicitudes} />
+          }
+        />
+        <Route
+          path="candidatos"
+          element={conRol(
+            [ANALISTA],
+            <CandidatesPage candidatos={candidatos} solicitudes={solicitudes} />
+          )}
+        />
+        <Route
+          path="candidatos/nuevo"
+          element={conRol(
+            [ANALISTA],
+            <CandidateFormPage
+              candidato={null}
+              onSave={guardarCandidato}
+              onCancel={() => navigate("/candidatos")}
+            />
+          )}
+        />
+        <Route
+          path="candidatos/:id/editar"
+          element={conRol(
+            [ANALISTA],
+            <CandidatoEditar
+              candidatos={candidatos}
+              solicitudes={solicitudes}
+              onSave={guardarCandidato}
+            />
+          )}
+        />
+        <Route
+          path="solicitudes"
+          element={conRol(
+            [ANALISTA],
+            <RequestsPage
+              solicitudes={solicitudes}
+              usuario={usuario}
+              onEliminar={eliminarSolicitud}
+            />
+          )}
+        />
+        <Route
+          path="solicitudes/nueva"
+          element={conRol(
+            [ANALISTA],
+            <SolicitudNueva
+              candidatos={candidatos}
+              solicitudes={solicitudes}
+              onSave={guardarSolicitud}
+            />
+          )}
+        />
+        <Route
+          path="solicitudes/:id/editar"
+          element={conRol(
+            [ANALISTA],
+            <SolicitudEditar
+              candidatos={candidatos}
+              solicitudes={solicitudes}
+              onSave={guardarSolicitud}
+            />
+          )}
+        />
+        <Route
+          path="solicitudes/:id/evaluacion"
+          element={conRol(
+            [EVALUADOR],
+            <SolicitudEvaluacion
+              solicitudes={solicitudes}
+              usuario={usuario}
+              onSave={guardarEvaluacion}
+            />
+          )}
+        />
+        <Route
+          path="mis-solicitudes/:id/consultar"
+          element={conRol(
+            [EVALUADOR],
+            <SolicitudConsulta solicitudes={solicitudes} candidatos={candidatos} />
+          )}
+        />
+        <Route
+          path="mis-solicitudes"
+          element={conRol(
+            [EVALUADOR],
+            <RequestsPage solicitudes={solicitudes} usuario={usuario} soloAsignadas />
+          )}
+        />
+        <Route
+          path="indicadores"
+          element={<IndicatorsPage data={dashboardData} solicitudes={solicitudes} />}
+        />
         <Route path="*" element={<NoEncontrada />} />
       </Route>
     </Routes>

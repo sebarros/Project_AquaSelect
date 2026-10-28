@@ -12,18 +12,23 @@ function Espia() {
 }
 
 function renderApp(ruta = "/") {
-  return render(<MemoryRouter initialEntries={[ruta]}><Espia /><App /></MemoryRouter>);
+  return render(
+    <MemoryRouter initialEntries={[ruta]}>
+      <Espia />
+      <App />
+    </MemoryRouter>
+  );
 }
 
-// La contraseña ya no viene precargada: hay que escribirla.
-async function login(correo = "ana.torres@aquaselect.demo", password = "1234") {
+async function login(correo = "ana.torres@gmail.cl", password = "1234") {
   await userEvent.type(screen.getByLabelText("Correo institucional"), correo);
   if (password) await userEvent.type(screen.getByLabelText("Contraseña"), password);
   await userEvent.click(screen.getByRole("button", { name: "Ingresar al sistema" }));
 }
 
 const filaDe = (texto) => screen.getByText(texto).closest("tr");
-const abrirMenu = (fila) => userEvent.click(within(fila).getByRole("button", { name: /Acciones de la solicitud/ }));
+const abrirMenu = (fila) =>
+  userEvent.click(within(fila).getByRole("button", { name: /Acciones de la solicitud/ }));
 
 describe("Login", () => {
   it("el campo de contraseña inicia vacío", () => {
@@ -41,7 +46,7 @@ describe("Login", () => {
 
   it("sin contraseña o con una incorrecta muestra error y no entra", async () => {
     renderApp("/login");
-    await login("ana.torres@aquaselect.demo", "");
+    await login("ana.torres@gmail.cl", "");
     expect(screen.getByText("Ingresa la contraseña.")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Contraseña"), "9999");
     await userEvent.click(screen.getByRole("button", { name: "Ingresar al sistema" }));
@@ -66,7 +71,7 @@ describe("Rutas y permisos", () => {
 
   it("un evaluador no puede acceder a /candidatos", async () => {
     renderApp("/login");
-    await login("carlos.munoz@aquaselect.demo");
+    await login("carlos.munoz@gmail.cl");
     act(() => ir("/candidatos"));
     expect(screen.getByRole("heading", { name: "Hola, Carlos Muñoz" })).toBeInTheDocument();
   });
@@ -81,7 +86,9 @@ describe("Rutas y permisos", () => {
   it("el menú móvil tiene el icono de hamburguesa", async () => {
     renderApp("/login");
     await login();
-    expect(screen.getByRole("button", { name: "Abrir menú" }).querySelector("svg.hamburguesa")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Abrir menú" }).querySelector("svg.hamburguesa")
+    ).toBeInTheDocument();
   });
 });
 
@@ -104,12 +111,17 @@ describe("Flujo del analista", () => {
     await userEvent.type(screen.getByLabelText("Nombre completo"), "Ignacio Prueba");
     await userEvent.type(screen.getByLabelText("Correo"), "ignacio@demo.cl");
     await userEvent.type(screen.getByLabelText("Teléfono"), "+56 9 5555 9999");
-    await userEvent.selectOptions(screen.getByLabelText("Cargo al que postula"), "Analista de Datos");
+    await userEvent.selectOptions(
+      screen.getByLabelText("Cargo al que postula"),
+      "Analista de Datos"
+    );
     await userEvent.selectOptions(screen.getByLabelText("Familia de cargo"), "Tecnología");
     await userEvent.click(screen.getByRole("button", { name: "Guardar candidato" }));
 
     expect(screen.getByRole("status")).toHaveTextContent(/registrado.*Simulación/i);
-    await userEvent.click(within(filaDe("Ignacio Prueba")).getByRole("link", { name: "Nueva solicitud" }));
+    await userEvent.click(
+      within(filaDe("Ignacio Prueba")).getByRole("link", { name: "Nueva solicitud" })
+    );
 
     expect(screen.getByLabelText("Candidato")).toHaveDisplayValue("Ignacio Prueba");
     expect(screen.getByLabelText("Fecha de solicitud")).toHaveAttribute("min", hoyISO());
@@ -126,7 +138,9 @@ describe("Flujo del analista", () => {
     fireEvent.change(screen.getByLabelText("Fecha de solicitud"), { target: { value: ayer } });
     await userEvent.click(screen.getByRole("button", { name: "Crear solicitud" }));
     expect(screen.getByText("La fecha no puede ser anterior a hoy.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Crear solicitud de evaluación" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Crear solicitud de evaluación" })
+    ).toBeInTheDocument();
   });
 
   it("edita una solicitud desde el menú de 3 puntitos y cambia su evaluador", async () => {
@@ -162,7 +176,9 @@ describe("Flujo del analista", () => {
     await userEvent.click(screen.getByRole("link", { name: "Solicitudes" }));
     await abrirMenu(filaDe("Martín Rojas"));
     await userEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" }));
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" })
+    );
 
     expect(screen.queryByText("Martín Rojas")).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(/eliminada/i);
@@ -186,11 +202,13 @@ describe("Flujo del analista", () => {
 describe("Flujo del evaluador", () => {
   it("valida el formulario, registra la evaluación y el estado se actualiza", async () => {
     renderApp("/login");
-    await login("carlos.munoz@aquaselect.demo");
+    await login("carlos.munoz@gmail.cl");
 
     await userEvent.click(screen.getByRole("link", { name: "Mis solicitudes" }));
     expect(within(filaDe("Valentina Soto")).getByText("Pendiente")).toBeInTheDocument();
-    await userEvent.click(within(filaDe("Valentina Soto")).getByRole("link", { name: "Registrar evaluación" }));
+    await userEvent.click(
+      within(filaDe("Valentina Soto")).getByRole("link", { name: "Registrar evaluación" })
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Guardar evaluación" }));
     expect(screen.getByText("El resultado general es obligatorio.")).toBeInTheDocument();
@@ -207,7 +225,7 @@ describe("Flujo del evaluador", () => {
 
   it("una evaluación finalizada se abre en modo solo lectura", async () => {
     renderApp("/login");
-    await login("carlos.munoz@aquaselect.demo");
+    await login("carlos.munoz@gmail.cl");
     await userEvent.click(screen.getByRole("link", { name: "Mis solicitudes" }));
     await abrirMenu(filaDe("Camila Fuentes"));
     await userEvent.click(screen.getByRole("menuitem", { name: "Consultar" }));
@@ -219,7 +237,7 @@ describe("Flujo del evaluador", () => {
 
   it("un evaluador no puede evaluar solicitudes de otro evaluador (URL directa)", async () => {
     renderApp("/login");
-    await login("patricia.vega@aquaselect.demo");
+    await login("patricia.vega@gmail.cl");
     act(() => ir("/solicitudes/1/evaluacion"));
     expect(screen.getByRole("heading", { name: "Mis solicitudes" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Registrar evaluación" })).not.toBeInTheDocument();
