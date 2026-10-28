@@ -54,6 +54,24 @@ describe("Login", () => {
     expect(screen.getByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
   });
 
+  it("mantiene el error hasta volver a enviar el formulario aunque se corrija la contraseña", async () => {
+    renderApp("/login");
+    await login("ana.torres@gmail.cl", "9999");
+    await userEvent.click(screen.getByRole("button", { name: "Ingresar al sistema" }));
+    expect(screen.getByText(/Correo o contraseña incorrectos/)).toBeInTheDocument();
+
+    const password = screen.getByLabelText("Contraseña");
+    await userEvent.clear(password);
+    await userEvent.type(password, "1234");
+
+    expect(screen.getByText(/Correo o contraseña incorrectos/)).toBeInTheDocument();
+    expect(password).toHaveClass("is-invalid");
+
+    await userEvent.click(screen.getByRole("button", { name: "Ingresar al sistema" }));
+    expect(screen.queryByText(/Correo o contraseña incorrectos/)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Hola, Ana Torres" })).toBeInTheDocument();
+  });
+
   it("login correcto lleva al dashboard y cerrar sesión vuelve al login", async () => {
     renderApp("/login");
     await login();

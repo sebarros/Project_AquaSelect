@@ -104,10 +104,9 @@ function RequestsPage({ solicitudes, usuario, soloAsignadas = false, onEliminar 
             </select>
           </div>
           <fieldset className="filtro-fechas">
-            <legend className="form-label filtro-titulo">Fecha de solicitud</legend>
             <div className="filtro-fechas-campos">
               <div>
-                <label className="form-label filtro-subtitulo" htmlFor="f-desde">
+                <label className="form-label filtro-titulo" htmlFor="f-desde">
                   Fecha inicio
                 </label>
                 <input
@@ -123,7 +122,7 @@ function RequestsPage({ solicitudes, usuario, soloAsignadas = false, onEliminar 
                 –
               </span>
               <div>
-                <label className="form-label filtro-subtitulo" htmlFor="f-hasta">
+                <label className="form-label filtro-titulo" htmlFor="f-hasta">
                   Fecha fin
                 </label>
                 <input

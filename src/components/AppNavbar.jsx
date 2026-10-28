@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
+import logoAquaSelect from "../../docs/img/logo-aquaselect.png";
 
 
 function AppNavbar({ usuario, onLogout }) {
@@ -22,7 +23,7 @@ function AppNavbar({ usuario, onLogout }) {
     <nav className="navbar navbar-expand-lg app-navbar">
       <div className="container app-navbar-inner">
         <Link className="brand-button" to="/" onClick={cerrarMenu}>
-          <span className="brand-mark">AS</span>
+          <img className="navbar-logo" src={logoAquaSelect} alt="Logo AquaSelect" />
           <span>
             <strong>AquaSelect</strong>
             <small>Evaluaciones psicolaborales</small>

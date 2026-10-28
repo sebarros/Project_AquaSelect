@@ -28,7 +28,7 @@ describe("RequestsPage · filtros", () => {
     expect(screen.getByLabelText("Búsqueda (candidato o cargo)")).toBeInTheDocument();
     expect(screen.getByLabelText("Estado de la solicitud")).toBeInTheDocument();
     expect(screen.getByLabelText("Evaluador responsable")).toBeInTheDocument();
-    expect(screen.getByText("Fecha de solicitud")).toBeInTheDocument();
+    expect(screen.queryByText("Fecha de solicitud")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Fecha inicio")).toBeInTheDocument();
     expect(screen.getByLabelText("Fecha fin")).toBeInTheDocument();
   });

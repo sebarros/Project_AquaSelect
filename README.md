@@ -18,7 +18,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Academic_MVP-0D9488" alt="Academic MVP" />
-  <img src="https://img.shields.io/badge/Tests-71_Passing-6E9F18" alt="Tests passing" />
+  <img src="https://img.shields.io/badge/Tests-72_Passing-6E9F18" alt="Tests passing" />
 </p>
 
 ---
