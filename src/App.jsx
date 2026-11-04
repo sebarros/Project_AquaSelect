@@ -10,6 +10,7 @@ import RequestsPage from "./pages/RequestsPage";
 import RequestFormPage from "./pages/RequestFormPage";
 import EvaluationPage from "./pages/EvaluationPage";
 import IndicatorsPage from "./pages/IndicatorsPage";
+import PublicLandingPage from "./pages/PublicLandingPage";
 import PublicJobsPage from "./pages/PublicJobsPage";
 import PublicApplicationPage from "./pages/PublicApplicationPage";
 import VacanciesPage from "./pages/VacanciesPage";
@@ -19,6 +20,7 @@ import { ANALISTA, EVALUADOR } from "./data/roles";
 import { calcularIndicadores, formatearId } from "./utils/filters";
 import { siguienteId } from "./utils/ids";
 import { hoyISO } from "./utils/dates";
+import { asignarEvaluador } from "./utils/assignment";
 
 const SIMULACION = "(Modo demostración: los datos se guardan en este navegador.)";
 
@@ -46,6 +48,10 @@ function Protegida({ usuario, aviso, onCerrarAviso, onLogout }) {
       <main className="page-content">
         <Outlet />
       </main>
+      <footer className="app-footer">
+        <span><strong>AquaSelect</strong> · Gestión de evaluaciones psicolaborales</span>
+        <span>Modo demostración</span>
+      </footer>
     </div>
   );
 }
@@ -162,6 +168,16 @@ function SolicitudConsulta({ solicitudes, candidatos }) {
     ["Estado", solicitud.estado],
     ["Evaluador responsable", solicitud.responsable],
     ["Observaciones de la solicitud", solicitud.observaciones || "Sin observaciones"],
+    ...(solicitud.origen ? [["Origen", solicitud.origen]] : []),
+    ...(solicitud.postulacion
+      ? [
+          ["Experiencia declarada", solicitud.postulacion.experiencia],
+          ["Disponibilidad", solicitud.postulacion.disponibilidad],
+          ["Ciudad o comuna", solicitud.postulacion.ciudad || "No informada"],
+          ["Perfil o portafolio", solicitud.postulacion.enlace || "No informado"],
+          ["Motivación del postulante", solicitud.postulacion.motivacion || "No informada"]
+        ]
+      : []),
     ["Fecha de evaluación", solicitud.fechaEvaluacion || "Pendiente"],
     ["Resultado", solicitud.resultado || "Pendiente"],
     ["Observaciones de evaluación", solicitud.evaluacion || "Pendiente"]
@@ -214,13 +230,13 @@ function App() {
     catch { return initialRequests; }
   });
   const [vacantes, setVacantes] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("aquaselect_vacantes")) || initialVacancies; }
+    try { return JSON.parse(localStorage.getItem("aquaselect_vacantes_v2")) || initialVacancies; }
     catch { return initialVacancies; }
   });
 
   useEffect(() => { localStorage.setItem("aquaselect_candidatos", JSON.stringify(candidatos)); }, [candidatos]);
   useEffect(() => { localStorage.setItem("aquaselect_solicitudes", JSON.stringify(solicitudes)); }, [solicitudes]);
-  useEffect(() => { localStorage.setItem("aquaselect_vacantes", JSON.stringify(vacantes)); }, [vacantes]);
+  useEffect(() => { localStorage.setItem("aquaselect_vacantes_v2", JSON.stringify(vacantes)); }, [vacantes]);
   const [aviso, setAviso] = useState(null);
 
   useEffect(() => {
@@ -353,26 +369,50 @@ function App() {
   }
 
   function recibirPostulacion(datos, vacante) {
-    const candidatoExistente = candidatos.find((c) => c.correo?.toLowerCase() === datos.correo.toLowerCase());
+    const correo = datos.correo.trim().toLowerCase();
+    const candidatoExistente = candidatos.find((c) => c.correo?.toLowerCase() === correo);
     const candidato = candidatoExistente || {
-      id: siguienteId(candidatos), nombre: datos.nombre, correo: datos.correo,
-      telefono: datos.telefono, cargo: vacante.titulo, familia: vacante.area
+      id: siguienteId(candidatos),
+      nombre: datos.nombre,
+      correo,
+      telefono: datos.telefono,
+      cargo: vacante.titulo,
+      familia: vacante.area
     };
-    const yaPostulo = solicitudes.some((s) => s.candidatoId === candidato.id && s.vacanteId === vacante.id);
+    const yaPostulo = solicitudes.some(
+      (s) => s.candidatoId === candidato.id && s.vacanteId === vacante.id
+    );
     if (yaPostulo) {
       return { ok: false, error: "Ya recibimos una postulación con este correo para esta vacante." };
     }
-    const responsable = evaluadores[0] || "Pendiente de asignación";
+    // Asignación automática: el evaluador con menos solicitudes activas.
+    const responsable = asignarEvaluador(evaluadores, solicitudes) || "Pendiente de asignación";
     const solicitud = {
-      id: siguienteId(solicitudes), candidatoId: candidato.id, candidato: candidato.nombre,
-      vacanteId: vacante.id, cargo: vacante.titulo, familia: vacante.area,
-      fecha: hoyISO(), estado: "Pendiente", responsable,
-      observaciones: `Postulación recibida desde el portal público para la vacante "${vacante.titulo}".${datos.motivacion ? ` Motivación: ${datos.motivacion}` : ""}`
+      id: siguienteId(solicitudes),
+      candidatoId: candidato.id,
+      candidato: candidato.nombre,
+      vacanteId: vacante.id,
+      cargo: vacante.titulo,
+      familia: vacante.area,
+      fecha: hoyISO(),
+      estado: "Pendiente",
+      responsable,
+      origen: "Portal público",
+      observaciones: `Postulación recibida desde el portal público para la vacante "${vacante.titulo}".`,
+      postulacion: {
+        experiencia: datos.experiencia,
+        disponibilidad: datos.disponibilidad,
+        ciudad: datos.ciudad || "",
+        enlace: datos.enlace || "",
+        motivacion: datos.motivacion || ""
+      }
     };
     if (!candidatoExistente) setCandidatos((actuales) => [candidato, ...actuales]);
     setSolicitudes((actuales) => [solicitud, ...actuales]);
-    setVacantes((actuales) => actuales.map((v) => v.id === vacante.id ? { ...v, postulaciones: (v.postulaciones || 0) + 1 } : v));
-    return { ok: true };
+    setVacantes((actuales) =>
+      actuales.map((v) => (v.id === vacante.id ? { ...v, postulaciones: (v.postulaciones || 0) + 1 } : v))
+    );
+    return { ok: true, codigo: formatearId(solicitud.id) };
   }
 
   function guardarEvaluacion(datos) {
@@ -388,7 +428,8 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/empleos" element={<PublicJobsPage vacantes={vacantes} />} />
+      <Route path="/empleos" element={<PublicLandingPage vacantes={vacantes} />} />
+      <Route path="/empleos/vacantes" element={<PublicJobsPage vacantes={vacantes} />} />
       <Route path="/postular/:id" element={<PublicApplicationPage vacantes={vacantes} onApply={recibirPostulacion} />} />
       <Route
         path="/login"

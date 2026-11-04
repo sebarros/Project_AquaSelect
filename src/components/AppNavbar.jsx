@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import logoAquaSelect from "../../docs/img/logo-aquaselect.png";
+import logoAquaSelect from "../assets/logo-aquaselect.png";
 
 
 function AppNavbar({ usuario, onLogout }) {

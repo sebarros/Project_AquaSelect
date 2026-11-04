@@ -44,6 +44,29 @@ export function validarEvaluacion(f, hoy = hoyISO(), fechaOriginal = "") {
   return e;
 }
 
+export const EXPERIENCIAS = ["Sin experiencia (recién egresado/a)", "Menos de 1 año", "1 a 3 años", "3 a 5 años", "Más de 5 años"];
+export const DISPONIBILIDADES = ["Inmediata", "En 2 semanas", "En 1 mes", "Más de 1 mes"];
+export const MAX_MOTIVACION = 500;
+
+export function validarPostulacion(f) {
+  const e = {};
+  if (vacio(f.nombre)) e.nombre = "Ingresa tu nombre completo.";
+  else if (f.nombre.trim().length < 3) e.nombre = "El nombre debe tener al menos 3 caracteres.";
+  if (vacio(f.correo)) e.correo = "Ingresa tu correo electrónico.";
+  else if (!REGEX_CORREO.test(f.correo.trim())) e.correo = "Ingresa un correo válido (ej: nombre@correo.com).";
+  if (vacio(f.telefono)) e.telefono = "Ingresa tu teléfono de contacto.";
+  else if (!REGEX_TELEFONO.test(f.telefono.trim()))
+    e.telefono = "Teléfono inválido (8 a 15 dígitos, puede incluir +56 y espacios).";
+  if (vacio(f.experiencia)) e.experiencia = "Selecciona tu nivel de experiencia.";
+  if (vacio(f.disponibilidad)) e.disponibilidad = "Indica tu disponibilidad para incorporarte.";
+  if (!vacio(f.enlace) && !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(f.enlace.trim()))
+    e.enlace = "Ingresa un enlace válido que empiece con http:// o https://.";
+  if (String(f.motivacion ?? "").length > MAX_MOTIVACION)
+    e.motivacion = `Máximo ${MAX_MOTIVACION} caracteres.`;
+  if (!f.acepta) e.acepta = "Debes aceptar el tratamiento de tus datos para postular.";
+  return e;
+}
+
 export function validarLogin(f, usuarios = []) {
   const e = {};
   if (vacio(f.correo)) e.correo = "Ingresa tu correo.";
