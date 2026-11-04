@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Campo, { claseControl } from "../components/Campo";
 import { validarLogin, esValido } from "../utils/validators";
 import { usuarios } from "../data/initialData";
@@ -67,6 +68,7 @@ function LoginPage({ onLogin }) {
               />
             </Campo>
             <button className="btn btn-primary btn-lg w-100">Ingresar al sistema</button>
+            <div className="login-public-link">¿Buscas una oportunidad laboral? <Link to="/empleos">Visita nuestro portal de empleos</Link></div>
           </form>
         </section>
       </div>

@@ -1,15 +1,14 @@
+import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import logoAquaSelect from "../../docs/img/logo-aquaselect.png";
 
 
 function AppNavbar({ usuario, onLogout }) {
   const { pathname } = useLocation();
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
   function cerrarMenu() {
-    const menu = document.getElementById("menuPrincipal");
-    if (menu?.classList.contains("show")) {
-      window.bootstrap?.Collapse.getOrCreateInstance(menu).hide();
-    }
+    setMenuAbierto(false);
   }
 
   const esAnalista = usuario.rol === "Analista de Reclutamiento";
@@ -33,10 +32,9 @@ function AppNavbar({ usuario, onLogout }) {
         <button
           className="navbar-toggler"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#menuPrincipal"
           aria-controls="menuPrincipal"
-          aria-expanded="false"
+          aria-expanded={menuAbierto}
+          onClick={() => setMenuAbierto(!menuAbierto)}
           aria-label="Abrir menú"
         >
           <svg
@@ -56,19 +54,22 @@ function AppNavbar({ usuario, onLogout }) {
           </svg>
         </button>
 
-        <div className="collapse navbar-collapse" id="menuPrincipal">
-          <div className="navbar-nav ms-auto align-items-lg-center gap-lg-1" onClick={cerrarMenu}>
-            <NavLink end to="/" className={clase}>
+        <div className={`collapse navbar-collapse ${menuAbierto ? "show" : ""}`} id="menuPrincipal">
+          <div className="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+            <NavLink end to="/" className={clase} onClick={cerrarMenu}>
               Inicio
             </NavLink>
 
             {esAnalista && (
               <>
-                <NavLink to="/candidatos" className={clase}>
+                <NavLink to="/candidatos" className={clase} onClick={cerrarMenu}>
                   Candidatos
                 </NavLink>
-                <NavLink to="/solicitudes" className={clase}>
+                <NavLink to="/solicitudes" className={clase} onClick={cerrarMenu}>
                   Solicitudes
+                </NavLink>
+                <NavLink to="/vacantes" className={clase} onClick={cerrarMenu}>
+                  Vacantes
                 </NavLink>
               </>
             )}
@@ -79,12 +80,13 @@ function AppNavbar({ usuario, onLogout }) {
                 className={({ isActive }) =>
                   `nav-link ${isActive || enMisSolicitudes ? "active" : ""}`
                 }
+                onClick={cerrarMenu}
               >
                 Mis solicitudes
               </NavLink>
             )}
 
-            <NavLink to="/indicadores" className={clase}>
+            <NavLink to="/indicadores" className={clase} onClick={cerrarMenu}>
               Indicadores
             </NavLink>
 

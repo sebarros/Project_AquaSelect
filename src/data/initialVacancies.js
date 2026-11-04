@@ -1,0 +1,50 @@
+export const initialVacancies = [
+  {
+    id: 1,
+    titulo: "Analista de Datos",
+    area: "Tecnología",
+    ubicacion: "Santiago, Chile",
+    modalidad: "Híbrida",
+    jornada: "Jornada completa",
+    tipoContrato: "Plazo fijo, con posibilidad de indefinido",
+    salario: "A convenir",
+    descripcion: "Buscamos una persona analítica que transforme datos en información útil para apoyar decisiones del negocio.",
+    responsabilidades: "Analizar bases de datos y generar reportes\nConstruir indicadores y paneles de seguimiento\nColaborar con distintas áreas para detectar oportunidades de mejora",
+    requisitos: "Manejo de Excel y SQL\nConocimientos de visualización de datos\nCapacidad analítica y comunicación efectiva",
+    beneficios: "Capacitación continua\nSeguro complementario\nModalidad de trabajo flexible",
+    estado: "Publicada",
+    fechaPublicacion: "2026-11-01"
+  },
+  {
+    id: 2,
+    titulo: "Supervisor de Operaciones",
+    area: "Operaciones",
+    ubicacion: "Concepción, Chile",
+    modalidad: "Presencial",
+    jornada: "Jornada completa",
+    tipoContrato: "Indefinido",
+    salario: "A convenir",
+    descripcion: "Liderar la operación diaria, coordinando equipos y asegurando el cumplimiento de los estándares de servicio y seguridad.",
+    responsabilidades: "Coordinar y acompañar al equipo operativo\nMonitorear indicadores de desempeño\nProponer mejoras a los procesos",
+    requisitos: "Experiencia liderando equipos\nPlanificación y resolución de problemas\nDisponibilidad para trabajar presencialmente",
+    beneficios: "Desarrollo profesional\nEstabilidad laboral\nBeneficios corporativos",
+    estado: "Publicada",
+    fechaPublicacion: "2026-11-02"
+  },
+  {
+    id: 3,
+    titulo: "Desarrollador de Software",
+    area: "Tecnología",
+    ubicacion: "Remoto, Chile",
+    modalidad: "Remota",
+    jornada: "Jornada completa",
+    tipoContrato: "Indefinido",
+    salario: "A convenir",
+    descripcion: "Buscamos un desarrollador que participe en el diseño, construcción y mejora de soluciones digitales.",
+    responsabilidades: "Desarrollar y mantener aplicaciones\nParticipar en revisiones de código\nColaborar con equipos de producto y diseño",
+    requisitos: "Experiencia con JavaScript y React\nConocimiento de APIs y control de versiones\nAutonomía y trabajo en equipo",
+    beneficios: "Trabajo remoto\nPresupuesto de formación\nDías administrativos",
+    estado: "Borrador",
+    fechaPublicacion: "2026-11-03"
+  }
+];

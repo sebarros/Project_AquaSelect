@@ -68,7 +68,7 @@ function RequestsPage({ solicitudes, usuario, soloAsignadas = false, onEliminar 
           </p>
         </div>
         {esAnalista && !soloAsignadas && (
-          <Link className="btn btn-primary" to="/solicitudes/nueva">
+          <Link className="btn btn-primary btn-accion-header" to="/solicitudes/nueva">
             + Crear solicitud
           </Link>
         )}

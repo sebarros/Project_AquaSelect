@@ -19,7 +19,7 @@ function CandidatesPage({ candidatos, solicitudes }) {
           <h1>Candidatos</h1>
           <p>Personas registradas que participan en un proceso de selección.</p>
         </div>
-        <Link className="btn btn-primary" to="/candidatos/nuevo">
+        <Link className="btn btn-primary btn-accion-header" to="/candidatos/nuevo">
           + Registrar candidato
         </Link>
       </div>
@@ -92,8 +92,8 @@ function CandidatesPage({ candidatos, solicitudes }) {
                     <td>
                       <span className="count-pill">{cantidad}</span>
                     </td>
-                    <td>
-                      <div className="action-buttons justify-content-end">
+                    <td className="acciones-candidatos">
+                      <div className="action-buttons">
                         <Link
                           className={`btn btn-sm ${tieneSolicitud ? "btn-outline-secondary disabled" : "btn-primary"}`}
                           to={tieneSolicitud ? "#" : `/solicitudes/nueva?candidato=${candidato.id}`}

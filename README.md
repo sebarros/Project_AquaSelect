@@ -135,3 +135,14 @@ El proyecto se desarrolla como una **prueba de concepto académica** para la asi
 **Academic MVP · In development**
 
 Desarrollado en el contexto de la asignatura **Full Stack II**.
+## Portal público de empleos y administración de vacantes
+
+- El portal público está disponible en `/empleos` y no requiere iniciar sesión.
+- Las personas interesadas pueden revisar las vacantes publicadas y postular desde `/postular/:id`.
+- Al enviar una postulación, el sistema registra o reutiliza el perfil del candidato y crea automáticamente una solicitud asociada a la vacante, con estado `Pendiente` y un evaluador inicial asignado.
+- El perfil Analista de Reclutamiento administra las publicaciones desde `Vacantes`: crear, editar, publicar, dejar como borrador, cerrar o eliminar vacantes.
+- Solo las vacantes con estado `Publicada` se muestran en el portal externo.
+
+### Persistencia del prototipo
+
+Este repositorio es una aplicación frontend de demostración y actualmente no incluye servidor ni conexión a una base de datos. Para que el portal y el sistema interno compartan los datos entre distintos dispositivos y usuarios reales, se requiere integrar un backend y una base de datos (por ejemplo, una API propia con PostgreSQL o un servicio como Supabase). En esta entrega, los datos de candidatos, solicitudes y vacantes se conservan en `localStorage` del navegador para mantener la continuidad entre recargas en el mismo equipo; esto no sustituye una base de datos compartida ni debe utilizarse como almacenamiento de producción para datos personales.

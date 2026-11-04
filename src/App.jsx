@@ -1,14 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Navigate,
-  Outlet,
-  Route,
-  Routes,
-  Link,
-  useNavigate,
-  useParams,
-  useSearchParams
-} from "react-router-dom";
+import {Navigate,Outlet,Route,Routes,Link,useNavigate,useParams,useSearchParams} from "react-router-dom";
 import AppNavbar from "./components/AppNavbar";
 import Aviso from "./components/Aviso";
 import LoginPage from "./pages/LoginPage";
@@ -19,12 +10,17 @@ import RequestsPage from "./pages/RequestsPage";
 import RequestFormPage from "./pages/RequestFormPage";
 import EvaluationPage from "./pages/EvaluationPage";
 import IndicatorsPage from "./pages/IndicatorsPage";
+import PublicJobsPage from "./pages/PublicJobsPage";
+import PublicApplicationPage from "./pages/PublicApplicationPage";
+import VacanciesPage from "./pages/VacanciesPage";
+import { initialVacancies } from "./data/initialVacancies";
 import { evaluadores, initialCandidates, initialRequests } from "./data/initialData";
 import { ANALISTA, EVALUADOR } from "./data/roles";
 import { calcularIndicadores, formatearId } from "./utils/filters";
 import { siguienteId } from "./utils/ids";
+import { hoyISO } from "./utils/dates";
 
-const SIMULACION = "(Simulación: los datos se guardan solo en memoria.)";
+const SIMULACION = "(Modo demostración: los datos se guardan en este navegador.)";
 
 function SinPermiso() {
   return <Navigate to="/" replace />;
@@ -209,8 +205,22 @@ function SolicitudEvaluacion({ solicitudes, usuario, onSave }) {
 function App() {
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState(null);
-  const [candidatos, setCandidatos] = useState(initialCandidates);
-  const [solicitudes, setSolicitudes] = useState(initialRequests);
+  const [candidatos, setCandidatos] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("aquaselect_candidatos")) || initialCandidates; }
+    catch { return initialCandidates; }
+  });
+  const [solicitudes, setSolicitudes] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("aquaselect_solicitudes")) || initialRequests; }
+    catch { return initialRequests; }
+  });
+  const [vacantes, setVacantes] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("aquaselect_vacantes")) || initialVacancies; }
+    catch { return initialVacancies; }
+  });
+
+  useEffect(() => { localStorage.setItem("aquaselect_candidatos", JSON.stringify(candidatos)); }, [candidatos]);
+  useEffect(() => { localStorage.setItem("aquaselect_solicitudes", JSON.stringify(solicitudes)); }, [solicitudes]);
+  useEffect(() => { localStorage.setItem("aquaselect_vacantes", JSON.stringify(vacantes)); }, [vacantes]);
   const [aviso, setAviso] = useState(null);
 
   useEffect(() => {
@@ -327,6 +337,44 @@ function App() {
     setAviso({ tipo: "success", texto: `Solicitud #${formatearId(id)} eliminada. ${SIMULACION}` });
   }
 
+  function guardarVacante(datos) {
+    if (datos.id) {
+      setVacantes((actuales) => actuales.map((v) => v.id === datos.id ? { ...v, ...datos } : v));
+      setAviso({ tipo: "success", texto: `Vacante "${datos.titulo}" actualizada.` });
+    } else {
+      setVacantes((actuales) => [{ ...datos, id: siguienteId(actuales), fechaPublicacion: hoyISO(), postulaciones: 0 }, ...actuales]);
+      setAviso({ tipo: "success", texto: `Vacante "${datos.titulo}" creada.` });
+    }
+  }
+
+  function eliminarVacante(id) {
+    setVacantes((actuales) => actuales.filter((v) => v.id !== id));
+    setAviso({ tipo: "success", texto: "Vacante eliminada del portal público." });
+  }
+
+  function recibirPostulacion(datos, vacante) {
+    const candidatoExistente = candidatos.find((c) => c.correo?.toLowerCase() === datos.correo.toLowerCase());
+    const candidato = candidatoExistente || {
+      id: siguienteId(candidatos), nombre: datos.nombre, correo: datos.correo,
+      telefono: datos.telefono, cargo: vacante.titulo, familia: vacante.area
+    };
+    const yaPostulo = solicitudes.some((s) => s.candidatoId === candidato.id && s.vacanteId === vacante.id);
+    if (yaPostulo) {
+      return { ok: false, error: "Ya recibimos una postulación con este correo para esta vacante." };
+    }
+    const responsable = evaluadores[0] || "Pendiente de asignación";
+    const solicitud = {
+      id: siguienteId(solicitudes), candidatoId: candidato.id, candidato: candidato.nombre,
+      vacanteId: vacante.id, cargo: vacante.titulo, familia: vacante.area,
+      fecha: hoyISO(), estado: "Pendiente", responsable,
+      observaciones: `Postulación recibida desde el portal público para la vacante "${vacante.titulo}".${datos.motivacion ? ` Motivación: ${datos.motivacion}` : ""}`
+    };
+    if (!candidatoExistente) setCandidatos((actuales) => [candidato, ...actuales]);
+    setSolicitudes((actuales) => [solicitud, ...actuales]);
+    setVacantes((actuales) => actuales.map((v) => v.id === vacante.id ? { ...v, postulaciones: (v.postulaciones || 0) + 1 } : v));
+    return { ok: true };
+  }
+
   function guardarEvaluacion(datos) {
     setSolicitudes((actuales) => actuales.map((s) => (s.id === datos.id ? { ...s, ...datos } : s)));
     setAviso({
@@ -340,6 +388,8 @@ function App() {
 
   return (
     <Routes>
+      <Route path="/empleos" element={<PublicJobsPage vacantes={vacantes} />} />
+      <Route path="/postular/:id" element={<PublicApplicationPage vacantes={vacantes} onApply={recibirPostulacion} />} />
       <Route
         path="/login"
         element={usuario ? <Navigate to="/" replace /> : <LoginPage onLogin={iniciarSesion} />}
@@ -446,6 +496,10 @@ function App() {
             [EVALUADOR],
             <RequestsPage solicitudes={solicitudes} usuario={usuario} soloAsignadas />
           )}
+        />
+        <Route
+          path="vacantes"
+          element={conRol([ANALISTA], <VacanciesPage vacantes={vacantes} onSave={guardarVacante} onDelete={eliminarVacante} />)}
         />
         <Route
           path="indicadores"
