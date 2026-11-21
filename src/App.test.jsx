@@ -136,7 +136,7 @@ describe("Flujo del analista", () => {
     await userEvent.selectOptions(screen.getByLabelText("Familia de cargo"), "Tecnología");
     await userEvent.click(screen.getByRole("button", { name: "Guardar candidato" }));
 
-    expect(screen.getByRole("status")).toHaveTextContent(/registrado.*demostración/i);
+    expect(screen.getByRole("status")).toHaveTextContent(/registrado.*Simulación/i);
     await userEvent.click(
       within(filaDe("Ignacio Prueba")).getByRole("link", { name: "Nueva solicitud" })
     );

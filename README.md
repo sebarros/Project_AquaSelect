@@ -18,7 +18,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Academic_MVP-0D9488" alt="Academic MVP" />
-  <img src="https://img.shields.io/badge/Tests-82_Passing-6E9F18" alt="Tests passing" />
+  <img src="https://img.shields.io/badge/Tests-72_Passing-6E9F18" alt="Tests passing" />
 </p>
 
 ---
@@ -139,18 +139,10 @@ Desarrollado en el contexto de la asignatura **Full Stack II**.
 
 - El portal público está disponible en `/empleos` y no requiere iniciar sesión.
 - Las personas interesadas pueden revisar las vacantes publicadas y postular desde `/postular/:id`.
-- Al enviar una postulación, el sistema registra o reutiliza el perfil del candidato y crea automáticamente una solicitud asociada a la vacante, con estado `Pendiente`. El evaluador se asigna automáticamente: el que tenga menos solicitudes activas (ver `src/utils/assignment.js`). Las solicitudes originadas en el portal se marcan con la etiqueta **Portal** en el sistema interno y guardan experiencia, disponibilidad y motivación del postulante.
+- Al enviar una postulación, el sistema registra o reutiliza el perfil del candidato y crea automáticamente una solicitud asociada a la vacante, con estado `Pendiente` y un evaluador inicial asignado.
 - El perfil Analista de Reclutamiento administra las publicaciones desde `Vacantes`: crear, editar, publicar, dejar como borrador, cerrar o eliminar vacantes.
-- Solo las vacantes con estado `Publicada` se muestran en el portal externo. Se incluyen 10 vacantes iniciales (una por cada cargo del sistema).
-- `/empleos` es la pantalla de bienvenida del portal (mismo estilo del login) y `/empleos/vacantes` el listado de vacantes. Desde el login hay un panel de acceso al portal.
+- Solo las vacantes con estado `Publicada` se muestran en el portal externo.
 
 ### Persistencia del prototipo
 
 Este repositorio es una aplicación frontend de demostración y actualmente no incluye servidor ni conexión a una base de datos. Para que el portal y el sistema interno compartan los datos entre distintos dispositivos y usuarios reales, se requiere integrar un backend y una base de datos (por ejemplo, una API propia con PostgreSQL o un servicio como Supabase). En esta entrega, los datos de candidatos, solicitudes y vacantes se conservan en `localStorage` del navegador para mantener la continuidad entre recargas en el mismo equipo; esto no sustituye una base de datos compartida ni debe utilizarse como almacenamiento de producción para datos personales.
-
-## Publicar en internet
-
-1. `npm install` y `npm run build` generan la carpeta `dist/`.
-2. **Netlify (más simple):** entra a app.netlify.com/drop y arrastra la carpeta `dist/`. El archivo `public/_redirects` ya hace que `/login` y `/empleos` funcionen al recargar.
-3. **Vercel:** importa el repositorio de GitHub en vercel.com. `vercel.json` ya incluye la regla de rutas. Build: `npm run build`, salida: `dist`.
-4. El usuario y la contraseña del login son simulados y viajan dentro del código del sitio; sirve para demostración, no para datos reales.

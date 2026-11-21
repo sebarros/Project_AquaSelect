@@ -86,7 +86,6 @@ function DashboardPage({ usuario, data, solicitudes }) {
                 <tr key={solicitud.id}>
                   <td>
                     <strong>{solicitud.candidato}</strong>
-                    {solicitud.origen && <span className="origin-badge" title="Postulación recibida desde el portal público">Portal</span>}
                     <small className="d-block text-secondary">
                       Solicitud #{formatearId(solicitud.id)}
                     </small>

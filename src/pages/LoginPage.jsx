@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Campo, { claseControl } from "../components/Campo";
 import { validarLogin, esValido } from "../utils/validators";
 import { usuarios } from "../data/initialData";
-import logoAquaSelect from "../assets/logo-aquaselect.png";
+import logoAquaSelect from "../../docs/img/logo-aquaselect.png";
 
 function LoginPage({ onLogin }) {
   const [correo, setCorreo] = useState("");
@@ -68,20 +68,8 @@ function LoginPage({ onLogin }) {
               />
             </Campo>
             <button className="btn btn-primary btn-lg w-100">Ingresar al sistema</button>
+            <div className="login-public-link">¿Buscas una oportunidad laboral? <Link to="/empleos">Visita nuestro portal de empleos</Link></div>
           </form>
-          <div className="login-divider" role="separator"><span>¿Buscas empleo?</span></div>
-          <Link className="login-jobs-panel" to="/empleos">
-            <span className="login-jobs-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M3 13h18" /></svg>
-            </span>
-            <span className="login-jobs-text">
-              <strong>Portal de empleos</strong>
-              <small>Conoce las vacantes abiertas y postula en minutos</small>
-            </span>
-            <span className="login-jobs-arrow" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
-            </span>
-          </Link>
         </section>
       </div>
     </main>
