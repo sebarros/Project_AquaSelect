@@ -8,20 +8,41 @@ function PublicApplicationPage({ vacantes, onApply }) {
   const [form, setForm] = useState({ nombre: "", correo: "", telefono: "", motivacion: "" });
   const [error, setError] = useState("");
   const [enviado, setEnviado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
   if (!vacante) return <div className="public-portal public-application-wrap"><div className="public-application-card"><h1>Esta vacante ya no está disponible</h1><p>Puede que el proceso haya finalizado o que la publicación haya sido retirada.</p><Link className="btn btn-primary" to="/empleos">Volver a oportunidades</Link></div></div>;
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
+    if (enviando) return;
     if (!form.nombre.trim() || !form.correo.trim() || !form.telefono.trim()) {
-      setError("Completa tu nombre, correo y teléfono para continuar."); return;
+      setError("Completa tu nombre, correo y teléfono para continuar.");
+      return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.correo)) {
-      setError("Ingresa un correo electrónico válido."); return;
+      setError("Ingresa un correo electrónico válido.");
+      return;
     }
-    const resultado = onApply({ ...form, nombre: form.nombre.trim(), correo: form.correo.trim().toLowerCase(), telefono: form.telefono.trim() }, vacante);
-    if (!resultado.ok) { setError(resultado.error); return; }
-    setEnviado(true);
+
+    setEnviando(true);
     setError("");
+    try {
+      const resultado = await onApply({
+        ...form,
+        nombre: form.nombre.trim(),
+        correo: form.correo.trim().toLowerCase(),
+        telefono: form.telefono.trim()
+      }, vacante);
+      if (!resultado.ok) {
+        setError(resultado.error);
+        return;
+      }
+      setEnviado(true);
+    } catch (error) {
+      console.error("No se pudo completar la postulación:", error);
+      setError("No se pudo enviar la postulación. Inténtalo nuevamente.");
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return <div className="public-portal public-application-wrap">
@@ -35,7 +56,7 @@ function PublicApplicationPage({ vacantes, onApply }) {
         <label htmlFor="post-motivacion">Cuéntanos brevemente sobre tu interés <span>(opcional)</span></label><textarea id="post-motivacion" className="form-control" rows="4" value={form.motivacion} onChange={(e) => setForm({ ...form, motivacion: e.target.value })} placeholder="¿Qué te motiva a postular a esta oportunidad?" />
         {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
         <p className="public-privacy-note">Al enviar tu postulación, autorizas el uso de estos datos para gestionar tu participación en este proceso de selección.</p>
-        <button className="btn btn-primary btn-lg w-100" type="submit">Enviar postulación <span>→</span></button>
+        <button className="btn btn-primary btn-lg w-100" type="submit" disabled={enviando}>{enviando ? "Enviando postulación..." : "Enviar postulación"} {!enviando && <span>→</span>}</button>
       </form></section>
     </div>}
     <footer className="public-footer"><strong>AquaSelect</strong><span>Tu información será tratada para fines de selección.</span><Link to="/empleos">Portal de empleos</Link></footer>

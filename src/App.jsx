@@ -373,7 +373,7 @@ function App() {
     setAviso({ tipo: "success", texto: "Vacante eliminada del portal público." });
   }
 
-  function recibirPostulacion(datos, vacante) {
+  async function recibirPostulacion(datos, vacante) {
     const candidatoExistente = candidatos.find((c) => c.correo?.toLowerCase() === datos.correo.toLowerCase());
     const candidato = candidatoExistente || {
       id: siguienteId(candidatos), nombre: datos.nombre, correo: datos.correo,
@@ -383,6 +383,38 @@ function App() {
     if (yaPostulo) {
       return { ok: false, error: "Ya recibimos una postulación con este correo para esta vacante." };
     }
+
+    // El aviso se envía desde el backend para mantener la API key fuera del navegador.
+    try {
+      const respuesta = await fetch("/api/postular", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre: datos.nombre,
+          correo: datos.correo,
+          telefono: datos.telefono,
+          cargo: vacante.titulo,
+          familia: vacante.area,
+          ubicacion: vacante.ubicacion,
+          modalidad: vacante.modalidad,
+          motivacion: datos.motivacion || ""
+        })
+      });
+      const resultadoCorreo = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) {
+        return {
+          ok: false,
+          error: resultadoCorreo.error || "No se pudo enviar el aviso por correo. Inténtalo nuevamente."
+        };
+      }
+    } catch (error) {
+      console.error("No fue posible contactar al servidor de notificaciones:", error);
+      return {
+        ok: false,
+        error: "No pudimos conectar con el servicio de correo. Comprueba que el servidor de notificaciones esté iniciado e inténtalo nuevamente."
+      };
+    }
+
     const responsable = evaluadores[0] || "Pendiente de asignación";
     const solicitud = {
       id: siguienteId(solicitudes), candidatoId: candidato.id, candidato: candidato.nombre,

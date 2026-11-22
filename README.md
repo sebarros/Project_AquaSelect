@@ -128,7 +128,7 @@ El proyecto se desarrolla como una **prueba de concepto académica** para la asi
 
 - Los datos se gestionan en memoria y no se conservan al recargar la aplicación.
 - El inicio de sesión es simulado; no implementa autenticación real.
-- No existe integración con una base de datos o servicios backend por el momento.
+- No existe integración con una base de datos ni autenticación real; el servidor Express incorporado se utiliza únicamente para enviar notificaciones por correo mediante Resend.
 
 ## Project Status
 
@@ -145,4 +145,36 @@ Desarrollado en el contexto de la asignatura **Full Stack II**.
 
 ### Persistencia del prototipo
 
-Este repositorio es una aplicación frontend de demostración y actualmente no incluye servidor ni conexión a una base de datos. Para que el portal y el sistema interno compartan los datos entre distintos dispositivos y usuarios reales, se requiere integrar un backend y una base de datos (por ejemplo, una API propia con PostgreSQL o un servicio como Supabase). En esta entrega, los datos de candidatos, solicitudes y vacantes se conservan en `localStorage` del navegador para mantener la continuidad entre recargas en el mismo equipo; esto no sustituye una base de datos compartida ni debe utilizarse como almacenamiento de producción para datos personales.
+Este repositorio es una aplicación de demostración y todavía no incluye un backend de persistencia ni conexión a una base de datos. Se incorporó un servidor Express limitado al envío de avisos por correo con Resend; los datos de candidatos, solicitudes y vacantes siguen almacenándose en el navegador. Para compartir datos entre distintos dispositivos y usuarios reales, se requiere integrar un backend de persistencia y una base de datos (por ejemplo, PostgreSQL o Supabase). En esta entrega, los datos de candidatos, solicitudes y vacantes se conservan en `localStorage` del navegador para mantener la continuidad entre recargas en el mismo equipo; esto no sustituye una base de datos compartida ni debe utilizarse como almacenamiento de producción para datos personales.
+
+
+## Avisos por correo en postulaciones (Resend)
+
+Al enviar el formulario de una vacante, AquaSelect solicita al servidor Express que envíe un aviso por Resend al correo configurado para notificaciones. La API key se mantiene únicamente en el backend y nunca se envía al navegador.
+
+### Configuración local
+
+1. Usa Node.js 20.6 o superior.
+2. En la carpeta `finalproj`, crea tu archivo local de variables de entorno copiando el ejemplo:
+   ```bash
+   cp .env.example .env
+   ```
+   En Windows PowerShell:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+3. Edita `.env` y configura:
+   - `RESEND_API_KEY`: una API key nueva generada en Resend.
+   - `CORREO_NOTIFICACIONES`: dirección que recibirá los avisos de nuevas postulaciones. Mientras uses `onboarding@resend.dev`, debe ser el correo de tu propia cuenta Resend; para enviar a otros destinatarios, verifica un dominio y configura un remitente de ese dominio.
+   - `RESEND_FROM_EMAIL`: remitente permitido en tu cuenta de Resend. Para producción, configura un dominio verificado.
+4. Instala las dependencias:
+   ```bash
+   npm install
+   ```
+5. Abre dos terminales dentro de `finalproj`:
+   - Terminal 1: `npm run server` (servidor de correo en `http://localhost:3001`).
+   - Terminal 2: `npm run dev` (aplicación web Vite, normalmente `http://localhost:5173`).
+
+Vite reenvía las solicitudes `/api/*` al servidor Express. Si el servidor de correo no está iniciado o Resend rechaza el envío, el formulario muestra un error y no marca la postulación como completada.
+
+**Seguridad:** no compartas la API key, no la escribas en archivos `VITE_*` ni en el código React. El archivo `.env` está excluido de Git; comparte únicamente `.env.example` sin credenciales.
