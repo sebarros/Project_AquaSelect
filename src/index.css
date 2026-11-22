@@ -1141,6 +1141,10 @@ a.brand-button {
 .public-application-card form label { display: block; margin: 18px 0 7px; color: #28465d; font-size: .83rem; font-weight: 700; }
 .public-application-card form label span { color: #8b9aa6; font-weight: 400; }
 .public-application-card .form-control { min-height: 46px; border-color: #d8e2e9; }
+.public-application-card .public-file-input { min-height: auto; padding: 10px 12px; background: #fbfdff; }
+.public-field-help { display: block; margin-top: 6px; color: #81909c; font-size: .75rem; line-height: 1.45; }
+.public-file-selected { margin: 9px 0 0; color: #315b78; font-size: .78rem; overflow-wrap: anywhere; }
+
 .public-privacy-note { margin: 18px 0; color: #81909c; font-size: .74rem; line-height: 1.55; }
 .public-back-link { padding: 8px 0; }
 .public-success-card { max-width: 620px; margin: 70px auto; text-align: center; }

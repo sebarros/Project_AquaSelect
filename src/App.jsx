@@ -377,7 +377,7 @@ function App() {
     const candidatoExistente = candidatos.find((c) => c.correo?.toLowerCase() === datos.correo.toLowerCase());
     const candidato = candidatoExistente || {
       id: siguienteId(candidatos), nombre: datos.nombre, correo: datos.correo,
-      telefono: datos.telefono, cargo: vacante.titulo, familia: vacante.area
+      telefono: datos.telefono, rut: datos.rut, cargo: vacante.titulo, familia: vacante.area
     };
     const yaPostulo = solicitudes.some((s) => s.candidatoId === candidato.id && s.vacanteId === vacante.id);
     if (yaPostulo) {
@@ -393,6 +393,8 @@ function App() {
           nombre: datos.nombre,
           correo: datos.correo,
           telefono: datos.telefono,
+          rut: datos.rut,
+          cv: datos.cv,
           cargo: vacante.titulo,
           familia: vacante.area,
           ubicacion: vacante.ubicacion,
@@ -418,11 +420,15 @@ function App() {
     const responsable = evaluadores[0] || "Pendiente de asignación";
     const solicitud = {
       id: siguienteId(solicitudes), candidatoId: candidato.id, candidato: candidato.nombre,
-      vacanteId: vacante.id, cargo: vacante.titulo, familia: vacante.area,
+      vacanteId: vacante.id, cargo: vacante.titulo, familia: vacante.area, rut: datos.rut,
       fecha: hoyISO(), estado: "Pendiente", responsable,
       observaciones: `Postulación recibida desde el portal público para la vacante "${vacante.titulo}".${datos.motivacion ? ` Motivación: ${datos.motivacion}` : ""}`
     };
-    if (!candidatoExistente) setCandidatos((actuales) => [candidato, ...actuales]);
+    if (!candidatoExistente) {
+      setCandidatos((actuales) => [candidato, ...actuales]);
+    } else if (datos.rut) {
+      setCandidatos((actuales) => actuales.map((c) => c.id === candidatoExistente.id ? { ...c, rut: datos.rut } : c));
+    }
     setSolicitudes((actuales) => [solicitud, ...actuales]);
     setVacantes((actuales) => actuales.map((v) => v.id === vacante.id ? { ...v, postulaciones: (v.postulaciones || 0) + 1 } : v));
     return { ok: true };

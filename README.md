@@ -138,6 +138,8 @@ Desarrollado en el contexto de la asignatura **Full Stack II**.
 ## Portal público de empleos y administración de vacantes
 
 - El portal público está disponible en `/empleos` y no requiere iniciar sesión.
+- El formulario de postulación solicita RUT chileno válido y currículum en PDF (máximo 5 MB).
+- El RUT se incluye en el aviso por correo y se conserva junto al perfil del candidato; el PDF se adjunta al correo de notificación y no se guarda en `localStorage`.
 - Las personas interesadas pueden revisar las vacantes publicadas y postular desde `/postular/:id`.
 - Al enviar una postulación, el sistema registra o reutiliza el perfil del candidato y crea automáticamente una solicitud asociada a la vacante, con estado `Pendiente` y un evaluador inicial asignado.
 - El perfil Analista de Reclutamiento administra las publicaciones desde `Vacantes`: crear, editar, publicar, dejar como borrador, cerrar o eliminar vacantes.
@@ -150,7 +152,7 @@ Este repositorio es una aplicación de demostración y todavía no incluye un ba
 
 ## Avisos por correo en postulaciones (Resend)
 
-Al enviar el formulario de una vacante, AquaSelect solicita al servidor Express que envíe un aviso por Resend al correo configurado para notificaciones. La API key se mantiene únicamente en el backend y nunca se envía al navegador.
+Al enviar el formulario de una vacante, AquaSelect valida el RUT chileno y recibe un currículum PDF de hasta 5 MB. El servidor Express valida nuevamente los datos y envía por Resend un aviso al correo configurado, incluyendo el RUT y el CV como archivo adjunto. El archivo se procesa en memoria para el envío y no se guarda en `localStorage` ni en el disco del servidor. La API key se mantiene únicamente en el backend y nunca se envía al navegador.
 
 ### Configuración local
 
