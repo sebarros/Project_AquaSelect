@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import {Navigate,Outlet,Route,Routes,Link,useNavigate,useParams,useSearchParams} from "react-router-dom";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import {Navigate,Outlet,Route,Routes,Link,useLocation,useNavigate,useParams,useSearchParams} from "react-router-dom";
 import AppNavbar from "./components/AppNavbar";
 import Aviso from "./components/Aviso";
 import LoginPage from "./pages/LoginPage";
@@ -20,6 +20,7 @@ import { ANALISTA, EVALUADOR } from "./data/roles";
 import { calcularIndicadores, formatearId } from "./utils/filters";
 import { siguienteId } from "./utils/ids";
 import { hoyISO } from "./utils/dates";
+import { normalizarVacante, normalizarVacantes } from "./utils/vacancies";
 
 const SIMULACION = "(Modo demostración: los datos se guardan en este navegador.)";
 
@@ -219,6 +220,22 @@ function SolicitudEvaluacion({ solicitudes, candidatos, usuario, onSave }) {
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Evita que el navegador restaure una posición antigua al volver/avanzar
+  // entre el listado de vacantes y el formulario de postulación.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("scrollRestoration" in window.history)) return undefined;
+    const anterior = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => { window.history.scrollRestoration = anterior; };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (location.pathname === "/oportunidades" || location.pathname.startsWith("/postular/")) {
+      window.scrollTo(0, 0);
+    }
+  }, [location.key, location.pathname]);
   const [usuario, setUsuario] = useState(null);
   const [candidatos, setCandidatos] = useState(() => {
     try {
@@ -235,8 +252,9 @@ function App() {
   const [vacantes, setVacantes] = useState(() => {
     try {
       const data = JSON.parse(localStorage.getItem("aquaselect_vacantes_v2"));
-      return Array.isArray(data) ? data : initialVacancies;
-    } catch { return initialVacancies; }
+      // Convierte también los registros antiguos con texto multilínea al nuevo formato de arreglos.
+      return normalizarVacantes(Array.isArray(data) ? data : initialVacancies);
+    } catch { return normalizarVacantes(initialVacancies); }
   });
 
   useEffect(() => { localStorage.setItem("aquaselect_candidatos", JSON.stringify(candidatos)); }, [candidatos]);
@@ -359,12 +377,21 @@ function App() {
   }
 
   function guardarVacante(datos) {
-    if (datos.id) {
-      setVacantes((actuales) => actuales.map((v) => v.id === datos.id ? { ...v, ...datos } : v));
-      setAviso({ tipo: "success", texto: `Vacante "${datos.titulo}" actualizada.` });
+    // El modelo persistido siempre mantiene responsabilidades, requisitos y beneficios como arreglos.
+    const vacanteNormalizada = normalizarVacante(datos);
+    if (vacanteNormalizada.id) {
+      setVacantes((actuales) => actuales.map((v) => (
+        v.id === vacanteNormalizada.id ? { ...v, ...vacanteNormalizada } : v
+      )));
+      setAviso({ tipo: "success", texto: `Vacante "${vacanteNormalizada.titulo}" actualizada.` });
     } else {
-      setVacantes((actuales) => [{ ...datos, id: siguienteId(actuales), fechaPublicacion: hoyISO(), postulaciones: 0 }, ...actuales]);
-      setAviso({ tipo: "success", texto: `Vacante "${datos.titulo}" creada.` });
+      setVacantes((actuales) => [{
+        ...vacanteNormalizada,
+        id: siguienteId(actuales),
+        fechaPublicacion: hoyISO(),
+        postulaciones: 0
+      }, ...actuales]);
+      setAviso({ tipo: "success", texto: `Vacante "${vacanteNormalizada.titulo}" creada.` });
     }
   }
 

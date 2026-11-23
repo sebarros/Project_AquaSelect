@@ -1246,41 +1246,285 @@ a.brand-button {
 .login-jobs-arrow { color: var(--blue); display: grid; place-items: center; transition: transform .15s; }
 .login-jobs-panel:hover .login-jobs-arrow { transform: translateX(3px); }
 
-.public-listing, .public-application-wrap { position: relative; overflow: hidden; background: linear-gradient(135deg, #e9f3fa 0%, #f7fafc 52%, #e5eff7 100%); }
+/* Página pública de vacantes: filtros compactos, navbar sticky y vistas de resultados */
+.public-listing {
+  position: relative;
+  overflow-x: clip;
+  overflow-y: visible;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #e9f3fa 0%, #f7fafc 52%, #e5eff7 100%);
+}
+.public-application-wrap { position: relative; overflow: hidden; background: linear-gradient(135deg, #e9f3fa 0%, #f7fafc 52%, #e5eff7 100%); }
 .public-listing > *, .public-application-wrap > * { position: relative; z-index: 2; }
 .public-listing > .login-background-shape { position: absolute; z-index: 0; }
-.public-listing .public-nav, .public-application-wrap .public-nav { background: rgba(255,255,255,.85); backdrop-filter: blur(8px); }
-.public-listing-main { max-width: 1120px; margin: 0 auto; padding: 56px 24px 80px; }
-.public-listing-heading { max-width: 640px; margin: 0 auto 36px; text-align: center; }
-.public-listing-heading h1 { margin: 12px 0 10px; color: var(--navy); font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.03em; }
-.public-listing-heading p { margin: 0 0 18px; color: #587083; }
-.public-listing .public-filters { max-width: 760px; margin: 0 auto 32px; }
-.public-listing .public-chips { justify-content: center; }
-.public-listing .public-job-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
-.public-job-mode { padding: 3px 9px; border-radius: 20px; background: var(--blue-light); color: var(--blue); font-size: .68rem; letter-spacing: .04em; }
-.public-listing .public-job-card { padding: 24px; border-radius: 18px; border-color: #d8e4ec; box-shadow: 0 10px 30px rgba(20, 57, 85, .07); }
-.public-listing .public-job-card h3 { font-size: 1.2rem; margin: 16px 0 8px; }
-.public-listing .public-job-meta { margin: 8px 0 20px; }
-.public-listing .public-apply-button { align-self: stretch; text-align: center; }
+.public-listing .public-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, .78);
+  border-bottom: 1px solid rgba(213, 225, 235, .76);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.public-listing .public-nav-inner { max-width: 1240px; min-height: 68px; padding: 7px 24px; }
+.public-listing .public-brand img { width: 48px; height: 48px; }
+.public-listing .public-nav nav { gap: 26px; }
+.public-listing .public-nav nav a { font-size: .9rem; }
+.public-listing .public-nav nav .public-back-button { color: #243d58; }
+.public-listing .public-nav nav .public-back-button:hover { color: var(--blue); }
+.public-listing .public-nav nav .public-nav-current {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 2px;
+  border-bottom: 2px solid var(--blue);
+  color: var(--blue);
+}
+.public-listing-main { max-width: 1240px; margin: 0 auto; padding: 62px 24px 82px; }
+.public-listing-heading { max-width: 760px; margin: 0 auto 62px; text-align: center; }
+.public-listing-heading h1 { margin: 14px 0 10px; color: var(--navy); font-size: clamp(2.15rem, 4.5vw, 3.15rem); letter-spacing: -.045em; }
+.public-listing-heading p { margin: 0 auto 22px; max-width: 690px; color: #506a82; font-size: 1.05rem; }
+.public-listing .public-kicker-blue { color: var(--blue); }
+.public-listing .public-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 17px;
+  border: 1px solid #dce7ef;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, .9);
+  color: #5c7186;
+  font-size: .82rem;
+  font-weight: 500;
+}
+.public-count strong { color: var(--navy); font-weight: 800; }
+.public-count-dot { width: 8px; height: 8px; border-radius: 50%; background: #19b77a; }
+.public-listing .public-filters-panel {
+  position: relative;
+  margin: 0 auto 38px;
+  padding: 15px;
+  border: 1px solid #dce6ef;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 12px 28px rgba(19, 51, 82, .08);
+}
+.public-listing .public-filters {
+  max-width: none;
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(230px, 2fr) repeat(4, minmax(145px, 1fr));
+  gap: 12px;
+}
+.public-listing .public-search,
+.public-listing .public-filter-select-wrap {
+  min-width: 0;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 14px;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  background: #f9fbfd;
+  color: #7a91a8;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.public-listing .public-search:focus-within,
+.public-listing .public-filter-select-wrap:focus-within {
+  border-color: #8db9dc;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(23, 105, 170, .1);
+}
+.public-listing .public-search svg,
+.public-listing .public-filter-select-wrap > svg:first-of-type { flex: 0 0 auto; color: #7a91a8; }
+.public-listing .public-search input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: .91rem;
+  box-shadow: none;
+}
+.public-listing .public-search input::placeholder { color: #8a9db1; opacity: 1; }
+.public-listing .public-search input:focus { box-shadow: none; }
+.public-listing .public-filter-select-wrap { position: relative; }
+.public-listing .public-filter-select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 22px 0 0;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  color: #253b55;
+  font-size: .88rem;
+  cursor: pointer;
+}
+.public-listing .public-filter-select:focus { box-shadow: none; }
+.public-listing .public-filter-chevron { position: absolute; right: 11px; color: #8aa0b5; pointer-events: none; }
+.public-listing-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin: 0 0 22px;
+}
+.public-listing-results-heading h2 { margin: 0 0 4px; color: var(--navy); font: 800 1.15rem "Manrope", sans-serif; }
+.public-listing-results-heading p { margin: 0; color: #647b92; font-size: .88rem; }
+.public-view-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid #dce6ef;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 3px 10px rgba(19, 51, 82, .04);
+}
+.public-view-toggle button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #4f6379;
+  font-size: .8rem;
+  font-weight: 700;
+  transition: background .15s ease, color .15s ease;
+}
+.public-view-toggle button svg { width: 15px; height: 15px; }
+.public-view-toggle button.active { background: var(--navy); color: #fff; }
+.public-view-toggle button:focus-visible { outline: 3px solid rgba(23, 105, 170, .25); outline-offset: 2px; }
+.public-listing .public-job-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; gap: 22px; }
+.public-listing .public-job-card {
+  min-width: 0;
+  padding: 25px 26px 24px;
+  border: 1px solid #dce6ef;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(20, 57, 85, .035);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.public-job-card-content { min-width: 0; display: flex; flex-direction: column; flex: 1; }
+.public-listing .public-job-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--blue); }
+.public-job-published { min-width: 0; display: flex; align-items: center; gap: 9px; }
+.public-job-published > span { color: #164dca; font-size: .75rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.public-job-published i { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: #c5d4e2; }
+.public-job-published small { color: #91a2b4; font-size: .76rem; white-space: nowrap; }
+.public-listing .public-job-mode { flex: 0 0 auto; padding: 3px 10px; border: 1px solid #c9dafb; border-radius: 20px; background: #f0f5ff; color: #164dca; font-size: .73rem; font-weight: 700; letter-spacing: 0; }
+.public-listing .public-job-mode.presencial { border-color: #d1dbe5; background: #f2f5f8; color: #24384f; }
+.public-listing .public-job-mode.remota { border-color: #b5e6d3; background: #effbf6; color: #14734d; }
+.public-listing .public-job-card h3 { margin: 18px 0 8px; color: var(--navy); font: 800 1.24rem/1.3 "Manrope", sans-serif; letter-spacing: -.025em; transition: color .18s ease; }
+.public-job-type { width: fit-content; display: inline-flex; align-items: center; gap: 7px; margin-bottom: 14px; padding: 5px 9px; border-radius: 8px; background: #f1f5f8; color: #344a61; font-size: .76rem; line-height: 1.2; }
+.public-job-type svg { width: 15px; height: 15px; color: var(--blue); }
+.public-listing .public-job-card > .public-job-card-content > p { min-height: 74px; margin: 0; color: #445c75; font-size: .91rem; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.public-job-divider { height: 1px; margin: 18px 0 14px; background: #edf1f5; }
+.public-listing .public-job-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 18px; margin: 0 0 18px; color: #617991; font-size: .78rem; }
+.public-listing .public-job-meta span { display: inline-flex; align-items: center; gap: 7px; }
+.public-listing .public-job-meta svg { width: 16px; height: 16px; color: #8da4bb; }
+.public-listing .public-apply-button {
+  width: 100%;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff;
+  font-size: .88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.public-listing .public-apply-button span { margin: 0; font-size: 1.1rem; }
+.public-listing .public-job-card:hover,
+.public-listing .public-job-card:focus-within {
+  border-color: #2e62ef;
+  box-shadow: 0 9px 22px rgba(23, 75, 190, .11);
+  transform: translateY(-2px);
+}
+.public-listing .public-job-card:hover h3,
+.public-listing .public-job-card:focus-within h3 { color: #164dca; }
+.public-listing .public-job-card:hover .public-apply-button,
+.public-listing .public-job-card:focus-within .public-apply-button { background: #2451df; box-shadow: 0 5px 12px rgba(36, 81, 223, .18); }
+.public-listing .public-apply-button:hover { color: #fff; background: #1745cb; }
 .public-listing .public-footer, .public-application-wrap .public-footer { justify-content: center; text-align: center; }
-@media (max-width: 1023.98px) {
+.public-listing .public-empty { margin-top: 8px; }
+.public-listing .public-job-grid.is-list { display: flex; flex-direction: column; gap: 18px; }
+.public-listing .public-job-grid.is-list .public-job-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: center;
+  gap: 28px;
+  padding: 24px 26px;
+}
+.public-listing .public-job-grid.is-list .public-job-top { justify-content: flex-start; }
+.public-listing .public-job-grid.is-list .public-job-mode { margin-left: 0; }
+.public-listing .public-job-grid.is-list .public-job-card h3 { margin-top: 12px; margin-bottom: 8px; }
+.public-listing .public-job-grid.is-list .public-job-type { margin-bottom: 10px; }
+.public-listing .public-job-grid.is-list .public-job-card > .public-job-card-content > p { max-width: 880px; min-height: 0; -webkit-line-clamp: 2; }
+.public-listing .public-job-grid.is-list .public-job-divider { display: none; }
+.public-listing .public-job-grid.is-list .public-job-meta { margin: 15px 0 0; }
+.public-listing .public-job-grid.is-list .public-apply-button { width: 100%; min-height: 48px; margin: 0; }
+@media (max-width: 1100px) {
+  .public-listing .public-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .public-listing .public-search { grid-column: 1 / -1; }
   .public-listing .public-job-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767.98px) {
-  .public-listing-main { padding: 36px 16px 56px; }
+  .public-listing-main { padding: 40px 16px 56px; }
+  .public-listing-heading { margin-bottom: 38px; }
+  .public-listing-heading h1 { font-size: clamp(2rem, 8vw, 2.55rem); }
+  .public-listing-heading p { font-size: .94rem; }
+  .public-listing .public-nav-inner { min-height: 62px; flex-direction: row; align-items: center; gap: 12px; padding: 6px 15px; }
+  .public-listing .public-nav nav { width: auto; flex-wrap: nowrap; gap: 12px; }
+  .public-listing .public-nav nav a { font-size: .78rem; white-space: nowrap; }
+  .public-listing .public-nav nav .public-nav-current { padding: 0 1px; }
+  .public-listing .public-nav nav .public-login-link { padding: 7px 9px; }
+  .public-listing .public-brand img { width: 40px; height: 40px; }
+  .public-listing .public-brand strong { font-size: .92rem; }
+  .public-listing .public-brand small { display: none; }
+  .public-listing .public-filters-panel { padding: 12px; margin-bottom: 30px; }
+  .public-listing .public-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .public-listing .public-search { grid-column: 1 / -1; }
+  .public-listing .public-filter-select-wrap { min-height: 47px; padding: 0 9px; gap: 7px; }
+  .public-listing .public-filter-select { font-size: .78rem; }
+  .public-listing .public-filter-chevron { right: 7px; width: 13px; }
+  .public-listing .public-filter-select-wrap > svg:first-of-type { width: 15px; height: 15px; }
+  .public-listing-results-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
   .public-listing .public-job-grid { grid-template-columns: 1fr; }
-  .public-listing .public-chips { justify-content: flex-start; }
-  .public-nav-inner { flex-direction: row; align-items: center; padding: 10px 16px; }
-  .public-nav nav { width: auto; flex-wrap: nowrap; gap: 14px; }
-  .public-brand small { display: none; }
-  .public-brand img { width: 44px; height: 44px; }
+  .public-listing .public-job-grid.is-list .public-job-card { grid-template-columns: 1fr; gap: 16px; }
+  .public-listing .public-job-grid.is-list .public-apply-button { width: 100%; }
 }
-@media (max-width: 575.98px) {
-  .login-jobs-text small { font-size: .72rem; }
-  .public-nav .public-login-link { padding: 8px 11px; font-size: .78rem; }
+@media (max-width: 440px) {
+  .public-listing .public-nav-inner { padding-left: 10px; padding-right: 10px; }
+  .public-listing .public-brand { gap: 6px; }
+  .public-listing .public-brand img { width: 34px; height: 34px; }
+  .public-listing .public-brand strong { font-size: .82rem; }
+  .public-listing .public-nav nav { gap: 8px; }
+  .public-listing .public-nav nav a { font-size: .72rem; }
+  .public-listing .public-nav nav .public-nav-current { padding: 0 1px; }
+  .public-listing .public-nav nav .public-login-link { padding: 6px 7px; }
+  .public-listing .public-filters { grid-template-columns: 1fr; }
+  .public-listing .public-search { grid-column: auto; }
+  .public-listing .public-job-card { padding: 21px; }
+  .public-listing .public-job-published small { font-size: .7rem; }
 }
-.public-listing .public-filters { max-width: 900px; }
-
 
 /* Agendamiento de entrevistas */
 .evaluation-summary { border-color: #d9e6ee; }
@@ -1303,19 +1547,1362 @@ a.brand-button {
 .interview-empty { padding:15px 16px; border-radius:11px; background:#f3f6f8; color:var(--muted); }
 @media (max-width:767.98px){.interview-heading{flex-direction:column}.interview-success{align-items:flex-start;flex-wrap:wrap}}
 
-/* Filtros por familia: estilos reutilizados del proyecto AquaSelect de referencia */
-.public-filters { max-width: 1120px; margin: 0 auto 26px; display: grid; gap: 14px; }
-.public-search .form-control { min-height: 48px; border-color: #d3dfe8; border-radius: 10px; }
-.public-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.public-chip { padding: 7px 14px; border: 1px solid #cfdde8; border-radius: 30px; background: #fff; color: #41576a; font-size: .8rem; font-weight: 600; transition: all .15s; }
-.public-chip:hover { border-color: #1769aa; color: #1769aa; }
-.public-chip.active { background: #1769aa; border-color: #1769aa; color: #fff; }
+
+
+/* Ajustes de cierre, alineación y fondo para el portal público de oportunidades */
+.public-listing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: linear-gradient(135deg, #f4f8fb 0%, #edf4f9 54%, #f5f8fb 100%);
+}
+
+/* Estado inicial: navbar casi blanco; al desplazarse conserva el efecto translúcido. */
+.public-listing .public-nav {
+  background: rgba(255, 255, 255, .985);
+  border-bottom-color: rgba(213, 225, 235, .82);
+  box-shadow: 0 1px 8px rgba(17, 43, 74, .025);
+  transition: background-color .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.public-listing .public-nav.is-scrolled {
+  background: rgba(255, 255, 255, .93);
+  border-bottom-color: rgba(213, 225, 235, .9);
+  box-shadow: 0 5px 18px rgba(17, 43, 74, .07);
+}
+
+.public-listing .public-nav nav .public-login-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #1769aa;
+  border: 1px solid #d4e1ef;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .72);
+  padding: 10px 15px;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.public-listing .public-nav nav .public-login-link:hover,
+.public-listing .public-nav nav .public-login-link:focus,
+.public-listing .public-nav nav .public-login-link:active {
+  color: #164dca;
+  border-color: #6f96ee;
+  background: #f0f5ff;
+  box-shadow: 0 3px 10px rgba(36, 81, 223, .10);
+}
+
+.public-listing .public-nav nav .public-login-link:focus { outline: none; }
+.public-listing .public-nav nav .public-login-link:focus-visible {
+  outline: 3px solid rgba(59, 111, 235, .2);
+  outline-offset: 2px;
+}
+
+.public-listing-main {
+  flex: 1 0 auto;
+  width: 100%;
+  padding-bottom: 34px;
+}
+
+.public-listing .public-footer {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 16px 24px 22px;
+}
+
+.public-listing .public-job-grid.is-list .public-job-card {
+  align-items: stretch;
+}
+
+.public-listing .public-job-grid.is-list .public-job-card-content {
+  align-self: stretch;
+}
+
+.public-listing .public-job-grid.is-list .public-apply-button {
+  align-self: center;
+  justify-self: stretch;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+}
+
 @media (max-width: 767.98px) {
-  .public-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    -webkit-overflow-scrolling: touch;
+  .public-listing-main {
+    padding-bottom: 28px;
   }
-  .public-chip { white-space: nowrap; }
+
+  .public-listing .public-footer {
+    align-items: center;
+    padding: 16px 18px 22px;
+  }
+
+  .public-listing .public-nav nav .public-login-link {
+    min-height: 38px;
+    padding: 7px 9px;
+  }
+
+  .public-listing .public-job-grid.is-list .public-apply-button {
+    align-self: stretch;
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+@media (max-width: 440px) {
+  .public-listing .public-footer {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+/* Acción para restablecer todos los filtros, junto al selector de visualización. */
+.public-results-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  gap: 10px;
+  min-width: 0;
+}
+
+.public-clear-filters {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid #d7e3ef;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .94);
+  color: #285477;
+  font-size: .82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(19, 51, 82, .035);
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+.public-clear-filters > span {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #edf4fb;
+  color: #527493;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.public-clear-filters:hover:not(:disabled),
+.public-clear-filters:focus-visible {
+  border-color: #9dbcf0;
+  background: #f1f6ff;
+  color: #164dca;
+  box-shadow: 0 4px 12px rgba(36, 81, 223, .08);
+}
+
+.public-clear-filters:focus-visible {
+  outline: 3px solid rgba(59, 111, 235, .18);
+  outline-offset: 2px;
+}
+
+.public-clear-filters:disabled {
+  cursor: not-allowed;
+  color: #91a2b4;
+  background: #f8fafc;
+  border-color: #e5ebf1;
+  box-shadow: none;
+}
+
+.public-clear-filters:disabled > span {
+  color: #aab8c6;
+  background: #eef2f6;
+}
+
+@media (max-width: 767.98px) {
+  .public-results-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 440px) {
+  .public-results-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .public-clear-filters,
+  .public-results-actions .public-view-toggle {
+    width: 100%;
+  }
+
+  .public-results-actions .public-view-toggle button {
+    flex: 1 1 0;
+  }
+}
+
+
+/* Página de postulación: navbar y footer coherentes con Vacantes disponibles. */
+.public-application-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: clip;
+  overflow-y: visible;
+  background: linear-gradient(135deg, #f4f8fb 0%, #edf4f9 54%, #f5f8fb 100%);
+}
+
+.public-application-wrap .public-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, .985);
+  border-bottom: 1px solid rgba(213, 225, 235, .82);
+  box-shadow: 0 1px 8px rgba(17, 43, 74, .025);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background-color .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.public-application-wrap .public-nav.is-scrolled {
+  background: rgba(255, 255, 255, .93);
+  border-bottom-color: rgba(213, 225, 235, .9);
+  box-shadow: 0 5px 18px rgba(17, 43, 74, .07);
+}
+
+.public-application-wrap .public-nav-inner {
+  max-width: 1240px;
+  min-height: 68px;
+  padding: 7px 24px;
+}
+
+.public-application-wrap .public-brand img {
+  width: 48px;
+  height: 48px;
+}
+
+.public-application-wrap .public-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 2px;
+  color: #243d58;
+  font-size: .9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color .16s ease;
+}
+
+.public-application-wrap .public-back-link:hover,
+.public-application-wrap .public-back-link:focus-visible {
+  color: var(--blue);
+}
+
+.public-application-wrap .public-back-link:focus-visible {
+  outline: 3px solid rgba(59, 111, 235, .2);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.public-application-layout {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.public-application-wrap > .public-success-card,
+.public-application-wrap > .public-application-unavailable {
+  flex: 1 0 auto;
+  width: min(620px, calc(100% - 32px));
+  align-self: center;
+}
+
+.public-application-wrap .public-footer {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 16px 24px 22px;
+  justify-content: center;
+  text-align: center;
+}
+
+.public-field-error {
+  display: block;
+  margin-top: 6px;
+  color: #dc3545;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.public-application-card .form-control.is-invalid {
+  border-color: #dc3545 !important;
+  background-image: none;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, .09);
+}
+
+.public-application-card .form-control.is-invalid:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, .13);
+}
+
+.public-character-count {
+  display: block;
+  margin-top: 5px;
+  color: #8a9bad;
+  font-size: .72rem;
+  text-align: right;
+}
+
+@media (max-width: 767.98px) {
+  .public-application-wrap .public-nav-inner {
+    min-height: 62px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 15px;
+  }
+
+  .public-application-wrap .public-brand {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .public-application-wrap .public-brand img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .public-application-wrap .public-brand strong {
+    font-size: .92rem;
+  }
+
+  .public-application-wrap .public-brand small {
+    display: none;
+  }
+
+  .public-application-wrap .public-back-link {
+    flex: 0 0 auto;
+    gap: 6px;
+    font-size: .78rem;
+  }
+
+  .public-application-wrap .public-footer {
+    align-items: center;
+    padding: 16px 18px 22px;
+  }
+}
+
+@media (max-width: 440px) {
+  .public-application-wrap .public-nav-inner {
+    gap: 8px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .public-application-wrap .public-brand {
+    gap: 6px;
+  }
+
+  .public-application-wrap .public-brand img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .public-application-wrap .public-brand strong {
+    font-size: .82rem;
+  }
+
+  .public-application-wrap .public-back-link {
+    gap: 5px;
+    font-size: .72rem;
+  }
+
+  .public-application-wrap .public-footer {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+/* Postulación: tarjetas de información de la vacante y carga de CV estilo dropzone. */
+.public-application-nav-inner {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) auto auto;
+  align-items: center;
+  gap: 28px;
+}
+
+.public-application-nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.public-application-nav-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #304861;
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .16s ease;
+}
+
+.public-application-nav-links a:hover,
+.public-application-nav-links a:focus-visible {
+  color: #1769aa;
+}
+
+.public-application-nav-links .public-application-nav-current {
+  color: #1769aa;
+}
+
+.public-application-nav-links .public-application-nav-current::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #1769aa;
+  content: "";
+}
+
+.public-application-nav-links a:focus-visible {
+  outline: 3px solid rgba(35, 112, 190, .2);
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+
+.public-application-info {
+  display: grid;
+  min-width: 0;
+  gap: 22px;
+  padding: 0;
+}
+
+.public-vacancy-info-card {
+  min-width: 0;
+  padding: clamp(22px, 2.7vw, 34px);
+  border: 1px solid #e0e9f1;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(17, 43, 74, .035), 0 10px 28px rgba(17, 43, 74, .035);
+}
+
+.public-vacancy-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border: 1px solid #cfe5f8;
+  border-radius: 999px;
+  background: #f0f7fd;
+  color: #14558a;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.public-vacancy-kicker > span {
+  color: #1294d3;
+  font-size: .7rem;
+}
+
+.public-vacancy-overview-card h1 {
+  margin: 17px 0 12px;
+  color: #101c31;
+  font-size: clamp(2rem, 3.2vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+
+.public-vacancy-description {
+  margin: 0;
+  color: #526982;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.public-vacancy-card-divider {
+  height: 1px;
+  margin: 25px 0 23px;
+  background: #e8eef4;
+}
+
+.public-vacancy-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.public-vacancy-section-heading h2 {
+  margin: 0;
+  color: #111d31;
+  font: 800 1.22rem/1.25 "Manrope", sans-serif;
+  letter-spacing: -.025em;
+}
+
+.public-vacancy-section-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid #d9eafa;
+  border-radius: 13px;
+  background: #f0f7ff;
+  color: #155b96;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.public-vacancy-facts {
+  display: grid;
+  gap: 13px;
+}
+
+.public-vacancy-fact {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+}
+
+.public-vacancy-fact-icon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef6fd;
+  color: #145b98;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.public-vacancy-fact p {
+  min-width: 0;
+  margin: 0;
+  color: #354d67;
+  font-size: .93rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.public-vacancy-fact p strong {
+  color: #16243a;
+  font-weight: 800;
+}
+
+.public-vacancy-detail-card .public-vacancy-section-heading {
+  margin-bottom: 19px;
+}
+
+.public-vacancy-detail-list {
+  display: grid;
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.public-vacancy-detail-list li {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 13px;
+  color: #263e59;
+  font-size: .94rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.public-vacancy-detail-list li > span {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  place-items: center;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #eff5fa;
+  color: #18598c;
+  font-size: .9rem;
+  font-weight: 800;
+}
+
+/* Selector de CV: conserva el mismo input y la misma validación del formulario. */
+.public-cv-dropzone {
+  position: relative;
+  min-width: 0;
+  min-height: 154px;
+  overflow: hidden;
+  border: 2px dashed #c9d8e7;
+  border-radius: 13px;
+  background: #fbfdff;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+.public-file-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.public-cv-dropzone-content {
+  display: flex !important;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0 !important;
+  padding: 19px 16px;
+  color: #243d58 !important;
+  text-align: center;
+  cursor: pointer;
+}
+
+.public-cv-upload-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #dce8f3;
+  border-radius: 13px;
+  background: #fff;
+  color: #145b96;
+}
+
+.public-cv-upload-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.public-cv-upload-copy {
+  display: grid;
+  max-width: 100%;
+  gap: 4px;
+  color: #293f59;
+  font-size: .9rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.public-cv-upload-copy strong {
+  color: #12568e;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.public-cv-upload-copy small {
+  color: #758ba1;
+  font-size: .76rem;
+  font-weight: 400;
+}
+
+.public-cv-dropzone:hover,
+.public-cv-dropzone:focus-within,
+.public-cv-dropzone.is-dragging {
+  border-color: #4188c8;
+  background: #f3f9ff;
+}
+
+.public-cv-dropzone:focus-within {
+  box-shadow: 0 0 0 3px rgba(35, 112, 190, .12);
+}
+
+.public-cv-dropzone.is-invalid {
+  border-color: #dc3545;
+  background: #fffafb;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, .07);
+}
+
+.public-cv-dropzone.is-invalid .public-cv-upload-icon {
+  border-color: #f1c6cc;
+  color: #c92f40;
+}
+
+@media (max-width: 767.98px) {
+  .public-application-wrap .public-application-nav-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand back" "links links";
+    gap: 4px 12px;
+    align-items: center;
+    padding: 7px 15px 4px;
+  }
+
+  .public-application-wrap .public-application-nav-inner > .public-brand {
+    grid-area: brand;
+  }
+
+  .public-application-wrap .public-application-nav-inner > .public-application-nav-links {
+    grid-area: links;
+    justify-content: flex-start;
+    gap: 24px;
+    min-height: 36px;
+    border-top: 1px solid #edf2f6;
+  }
+
+  .public-application-nav-links a {
+    min-height: 35px;
+    font-size: .82rem;
+  }
+
+  .public-application-nav-links .public-application-nav-current::after {
+    bottom: -1px;
+  }
+
+  .public-application-wrap .public-application-nav-inner > .public-application-back-link {
+    grid-area: back;
+  }
+
+  .public-application-info {
+    gap: 17px;
+  }
+
+  .public-vacancy-info-card {
+    padding: 22px;
+  }
+
+  .public-cv-dropzone,
+  .public-cv-dropzone-content {
+    min-height: 145px;
+  }
+}
+
+@media (max-width: 440px) {
+  .public-application-wrap .public-application-nav-inner {
+    gap: 3px 8px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .public-application-nav-links {
+    gap: 19px !important;
+  }
+
+  .public-application-nav-links a {
+    font-size: .78rem;
+  }
+
+  .public-application-wrap .public-application-nav-inner > .public-application-back-link {
+    font-size: .7rem;
+  }
+
+  .public-vacancy-info-card {
+    padding: 19px;
+    border-radius: 14px;
+  }
+
+  .public-vacancy-section-heading {
+    gap: 11px;
+  }
+
+  .public-vacancy-section-heading h2 {
+    font-size: 1.08rem;
+  }
+
+  .public-vacancy-section-icon {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+  }
+
+  .public-vacancy-fact p,
+  .public-vacancy-detail-list li {
+    font-size: .88rem;
+  }
+
+  .public-cv-dropzone-content {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}
+
+/* Ajustes de alineación e iconografía del formulario de postulación. */
+.public-application-layout {
+  max-width: 1240px;
+  gap: clamp(32px, 3.6vw, 48px);
+}
+
+.public-application-nav-links {
+  gap: clamp(18px, 2.1vw, 28px);
+}
+
+.public-form-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 8px;
+}
+
+.public-form-title-row h2 {
+  margin: 0 !important;
+  min-width: 0;
+}
+
+.public-form-heading-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid #d9eafa;
+  border-radius: 13px;
+  background: #f0f7ff;
+  color: #155b96;
+}
+
+.public-form-heading-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.public-input-with-icon {
+  position: relative;
+  min-width: 0;
+}
+
+.public-input-with-icon > svg {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 15px;
+  width: 19px;
+  height: 19px;
+  color: #91a6bd;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.public-input-with-icon > .form-control {
+  min-width: 0;
+  padding-left: 46px;
+}
+
+.public-textarea-with-icon > svg {
+  top: 16px;
+  transform: none;
+}
+
+.public-textarea-with-icon > textarea.form-control {
+  min-height: 112px;
+  padding-top: 13px;
+  padding-left: 46px;
+}
+
+.public-privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.public-privacy-note > svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin-top: 1px;
+  color: #155b96;
+}
+
+@media (max-width: 900px) {
+  .public-application-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 36px;
+    padding-bottom: 52px;
+  }
+
+  .public-application-card {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .public-application-layout {
+    padding: 30px 16px 42px;
+  }
+
+  .public-form-title-row {
+    gap: 10px;
+  }
+
+  .public-form-heading-icon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    border-radius: 11px;
+  }
+}
+
+/* Menú hamburguesa responsive para los navbars públicos. */
+.public-mobile-menu-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  border: 1px solid #d7e3ee;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .92);
+  color: #173653;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+.public-mobile-menu-toggle:hover,
+.public-mobile-menu-toggle:focus-visible,
+.public-mobile-menu-toggle[aria-expanded="true"] {
+  border-color: #9abce0;
+  background: #f0f6ff;
+  box-shadow: 0 2px 8px rgba(23, 105, 170, .08);
+}
+
+.public-mobile-menu-toggle:focus-visible {
+  outline: 3px solid rgba(35, 112, 190, .2);
+  outline-offset: 2px;
+}
+
+.public-mobile-menu-toggle > span {
+  display: block;
+  width: 19px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform .16s ease, opacity .16s ease;
+}
+
+.public-mobile-menu-toggle[aria-expanded="true"] > span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.public-mobile-menu-toggle[aria-expanded="true"] > span:nth-child(2) {
+  opacity: 0;
+}
+
+.public-mobile-menu-toggle[aria-expanded="true"] > span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (max-width: 900px) {
+  /* Navbar de Vacantes disponibles */
+  .public-listing .public-nav-inner {
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .public-listing .public-listing-menu-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 14px;
+    left: 14px;
+    z-index: 40;
+    display: none;
+    width: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 11px;
+    border: 1px solid #dce6ef;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .985);
+    box-shadow: 0 12px 28px rgba(19, 51, 82, .14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .public-listing .public-nav .public-listing-nav-links.is-open {
+    display: flex;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    font-size: .9rem;
+    white-space: normal;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links .public-nav-current {
+    border-bottom: 0;
+    background: #eff5ff;
+    color: #164dca;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links .public-login-link {
+    justify-content: flex-start;
+    min-height: 43px;
+    margin-top: 3px;
+    padding: 10px 12px;
+    border: 1px solid #d4e1ef;
+    background: #fbfdff;
+  }
+
+  /* Navbar de Postulación */
+  .public-application-nav-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .public-application-wrap .public-application-menu-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .public-application-wrap .public-application-nav-links {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 12px;
+    left: 12px;
+    z-index: 40;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 11px;
+    border: 1px solid #dce6ef;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .985);
+    box-shadow: 0 12px 28px rgba(19, 51, 82, .14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .public-application-wrap .public-application-nav-links.is-open {
+    display: flex;
+  }
+
+  .public-application-wrap .public-application-nav-links a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    font-size: .9rem;
+    white-space: normal;
+  }
+
+  .public-application-wrap .public-application-nav-links .public-application-nav-current {
+    background: #eff5ff;
+    color: #164dca;
+  }
+
+  .public-application-wrap .public-application-nav-links .public-application-nav-current::after {
+    display: none;
+  }
+
+  .public-application-wrap .public-application-nav-links .public-application-back-link {
+    min-height: 43px;
+    margin-top: 3px;
+    padding: 10px 12px !important;
+    border: 1px solid #d4e1ef;
+    background: #fbfdff;
+    color: #243d58;
+  }
+}
+
+@media (max-width: 440px) {
+  .public-mobile-menu-toggle {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    border-radius: 10px;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links {
+    right: 10px;
+    left: 10px;
+  }
+
+  .public-application-wrap .public-application-nav-links {
+    right: 10px;
+    left: 10px;
+  }
+}
+
+/* En el formulario se conservan los campos, pero sin los dos iconos solicitados. */
+.public-form-title-row {
+  display: block;
+  margin: 12px 0 8px;
+}
+
+.public-form-heading-icon,
+.public-textarea-with-icon > svg {
+  display: none !important;
+}
+
+.public-application-card .public-motivation-textarea {
+  min-height: 112px;
+  padding: 13px 14px;
+}
+
+@media (min-width: 901px) {
+  .public-application-nav-inner {
+    grid-template-columns: minmax(190px, 1fr) auto;
+  }
+}
+
+/* Botón "Volver a vacantes": mismo tratamiento visual que Acceso equipo. */
+.public-application-wrap .public-application-nav-links .public-application-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #d4e1ef;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .82);
+  color: #1769aa;
+  box-shadow: 0 1px 3px rgba(17, 43, 74, .025);
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.public-application-wrap .public-application-nav-links .public-application-back-link:hover,
+.public-application-wrap .public-application-nav-links .public-application-back-link:focus-visible {
+  border-color: #8eb3dc;
+  background: #f0f6ff;
+  color: #164dca;
+  box-shadow: 0 3px 10px rgba(36, 81, 223, .09);
+}
+
+.public-application-wrap .public-application-nav-links .public-application-back-link:focus-visible {
+  outline: 3px solid rgba(59, 111, 235, .2);
+  outline-offset: 2px;
+}
+
+/* Footer: acerca el nombre al logo solo en pantallas pequeñas. */
+@media (max-width: 767.98px) {
+  .public-listing .public-footer-brand,
+  .public-application-wrap .public-footer-brand {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 440px) {
+  .public-listing .public-footer-brand,
+  .public-application-wrap .public-footer-brand {
+    gap: 3px;
+  }
+}
+
+
+/* Menús hamburguesa: panel desplegable de ancho completo, limpio y uniforme.
+   Se aplica el mismo patrón en Vacantes disponibles y Postulación. */
+@media (max-width: 900px) {
+  .public-listing .public-nav .public-listing-nav-links,
+  .public-application-wrap .public-application-nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 12px 20px 18px;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+    border: 0;
+    border-top: 1px solid #e5edf4;
+    border-bottom: 1px solid #dce6ef;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: 0 8px 18px rgba(19, 51, 82, .10);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transform: none;
+    overflow-x: hidden;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links.is-open,
+  .public-application-wrap .public-application-nav-links.is-open {
+    display: flex;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links a,
+  .public-application-wrap .public-application-nav-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    margin: 0;
+    padding: 11px 14px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #304861;
+    font-size: .92rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links a:hover,
+  .public-listing .public-nav .public-listing-nav-links a:focus-visible,
+  .public-application-wrap .public-application-nav-links a:hover,
+  .public-application-wrap .public-application-nav-links a:focus-visible {
+    background: #f3f7fb;
+    color: #1769aa;
+  }
+
+  /* Sección actual: fondo azul muy claro, independiente del botón final. */
+  .public-listing .public-nav .public-listing-nav-links .public-nav-current,
+  .public-application-wrap .public-application-nav-links .public-application-nav-current {
+    border: 0;
+    border-radius: 8px;
+    background: #edf5fb;
+    color: #1769aa;
+    font-weight: 700;
+  }
+
+  /* Botones finales: contorno azul suave y fondo blanco en ambos menús. */
+  .public-listing .public-nav .public-listing-nav-links .public-login-link,
+  .public-application-wrap .public-application-nav-links .public-application-back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin: 9px 0 0;
+    padding: 12px 14px !important;
+    border: 1px solid #d4e1ef;
+    border-radius: 8px;
+    background: #fbfdff;
+    color: #1769aa;
+    box-shadow: 0 1px 3px rgba(17, 43, 74, .025);
+    font-weight: 700;
+    text-align: center;
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links .public-login-link:hover,
+  .public-listing .public-nav .public-listing-nav-links .public-login-link:focus-visible,
+  .public-application-wrap .public-application-nav-links .public-application-back-link:hover,
+  .public-application-wrap .public-application-nav-links .public-application-back-link:focus-visible {
+    border-color: #8eb3dc;
+    background: #f0f6ff;
+    color: #164dca;
+    box-shadow: 0 3px 10px rgba(36, 81, 223, .09);
+  }
+
+  .public-listing .public-nav .public-listing-nav-links .public-login-link:focus-visible,
+  .public-application-wrap .public-application-nav-links .public-application-back-link:focus-visible {
+    outline: 3px solid rgba(59, 111, 235, .2);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 440px) {
+  .public-listing .public-nav .public-listing-nav-links,
+  .public-application-wrap .public-application-nav-links {
+    padding: 10px 18px 16px;
+  }
+
+  .public-listing .public-nav .public-listing-nav-links a,
+  .public-application-wrap .public-application-nav-links a {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: .9rem;
+  }
+}
+
+/* Corrección exclusiva del menú hamburguesa de Postulación.
+   Reproduce el mismo contenedor flex y el mismo anclaje del menú de Vacantes,
+   evitando que el nav quede como una segunda fila del grid en móviles. */
+@media (max-width: 900px) {
+  .public-application-wrap .public-application-nav-inner {
+    position: relative;
+    display: flex !important;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    grid-template-columns: none;
+    grid-template-areas: none;
+  }
+
+  .public-application-wrap .public-application-nav-links {
+    position: absolute !important;
+    top: 100% !important;
+    right: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+  }
+}
+
+/* Evita que descripciones extensas o cadenas sin espacios desborden las tarjetas de Postulación. */
+.public-application-layout,
+.public-application-layout > *,
+.public-application-info,
+.public-vacancy-info-card {
+  min-width: 0;
+}
+
+.public-vacancy-description {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { CARGOS, FAMILIAS_CARGO } from "../data/cargos";
+import { listaVacanteATextarea, textareaAListaVacante } from "../utils/vacancies";
 
 const vacanteVacia = {
   titulo: "", area: "", ubicacion: "", modalidad: "Híbrida", jornada: "Jornada completa",
@@ -18,6 +19,17 @@ function VacanciesPage({ vacantes, onSave, onDelete }) {
   }), [vacantes, busqueda, filtro]);
 
   function cambiar(campo, valor) { setForm((actual) => ({ ...actual, [campo]: valor })); }
+
+  function editarVacante(vacante) {
+    // Los textarea trabajan con texto; el modelo de vacantes conserva arreglos.
+    setForm({
+      ...vacante,
+      responsabilidades: listaVacanteATextarea(vacante.responsabilidades),
+      requisitos: listaVacanteATextarea(vacante.requisitos),
+      beneficios: listaVacanteATextarea(vacante.beneficios)
+    });
+  }
+
   function guardar(event) {
     event.preventDefault();
     const faltantes = [
@@ -26,7 +38,16 @@ function VacanciesPage({ vacantes, onSave, onDelete }) {
     ].filter(([, valor]) => !String(valor).trim()).map(([nombre]) => nombre);
     if (faltantes.length) { setErrorForm(`Completa los campos obligatorios: ${faltantes.join(", ")}.`); return; }
     setErrorForm("");
-    onSave({ ...form, titulo: form.titulo.trim(), area: form.area.trim(), ubicacion: form.ubicacion.trim(), descripcion: form.descripcion.trim() });
+    onSave({
+      ...form,
+      titulo: form.titulo.trim(),
+      area: form.area.trim(),
+      ubicacion: form.ubicacion.trim(),
+      descripcion: form.descripcion.trim(),
+      responsabilidades: textareaAListaVacante(form.responsabilidades),
+      requisitos: textareaAListaVacante(form.requisitos),
+      beneficios: textareaAListaVacante(form.beneficios)
+    });
     setForm(null);
   }
 
@@ -50,7 +71,7 @@ function VacanciesPage({ vacantes, onSave, onDelete }) {
       </div>{errorForm && <div className="alert alert-danger mt-3 mb-0" role="alert">{errorForm}</div>}<div className="action-buttons mt-4"><button className="btn btn-primary" type="submit">Guardar vacante</button><button className="btn btn-outline-secondary" type="button" onClick={() => setForm(null)}>Cancelar</button></div></form>
     </div>}
     <div className="content-card"><div className="vacancy-filters"><input className="form-control" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por cargo, área o ubicación" /><select className="form-select" value={filtro} onChange={(e) => setFiltro(e.target.value)}><option>Todas</option><option>Publicada</option><option>Borrador</option><option>Cerrada</option></select></div>
-      <div className="table-responsive"><table className="table table-hover align-middle mb-0"><thead><tr><th>Vacante</th><th>Ubicación</th><th>Modalidad</th><th>Estado</th><th>Postulaciones</th><th>Acciones</th></tr></thead><tbody>{lista.map((v) => <tr key={v.id}><td><strong>{v.titulo}</strong><small className="d-block text-secondary">{v.area}</small></td><td>{v.ubicacion}</td><td>{v.modalidad}</td><td><span className={`vacancy-status ${v.estado.toLowerCase()}`}>{v.estado}</span></td><td>{v.postulaciones || 0}</td><td><div className="vacancy-row-actions">{v.estado !== "Cerrada" && <button className="btn btn-sm btn-outline-secondary" onClick={() => onSave({ ...v, estado: v.estado === "Publicada" ? "Borrador" : "Publicada" })}>{v.estado === "Publicada" ? "Despublicar" : "Publicar"}</button>}<button className="btn btn-sm btn-outline-primary" onClick={() => { setErrorForm(""); setForm({ ...v }); }}>Editar</button><button className="btn btn-sm btn-outline-danger" onClick={() => setEliminar(v)}>Eliminar</button></div></td></tr>)}</tbody></table></div>
+      <div className="table-responsive"><table className="table table-hover align-middle mb-0"><thead><tr><th>Vacante</th><th>Ubicación</th><th>Modalidad</th><th>Estado</th><th>Postulaciones</th><th>Acciones</th></tr></thead><tbody>{lista.map((v) => <tr key={v.id}><td><strong>{v.titulo}</strong><small className="d-block text-secondary">{v.area}</small></td><td>{v.ubicacion}</td><td>{v.modalidad}</td><td><span className={`vacancy-status ${v.estado.toLowerCase()}`}>{v.estado}</span></td><td>{v.postulaciones || 0}</td><td><div className="vacancy-row-actions">{v.estado !== "Cerrada" && <button className="btn btn-sm btn-outline-secondary" onClick={() => onSave({ ...v, estado: v.estado === "Publicada" ? "Borrador" : "Publicada" })}>{v.estado === "Publicada" ? "Despublicar" : "Publicar"}</button>}<button className="btn btn-sm btn-outline-primary" onClick={() => { setErrorForm(""); editarVacante(v); }}>Editar</button><button className="btn btn-sm btn-outline-danger" onClick={() => setEliminar(v)}>Eliminar</button></div></td></tr>)}</tbody></table></div>
       {!lista.length && <div className="empty-state">No hay vacantes que coincidan con la búsqueda.</div>}
     </div>
     {eliminar && <div className="modal-confirmacion-overlay"><div className="modal-confirmacion"><h2>¿Eliminar vacante?</h2><p>Se eliminará la publicación <strong>{eliminar.titulo}</strong> del portal.</p><div className="modal-acciones"><button className="btn btn-outline-secondary" onClick={() => setEliminar(null)}>Cancelar</button><button className="btn btn-danger" onClick={() => { onDelete(eliminar.id); setEliminar(null); }}>Eliminar vacante</button></div></div></div>}
