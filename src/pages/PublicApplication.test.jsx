@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
@@ -7,20 +7,33 @@ import { initialVacancies } from "../data/initialVacancies";
 import { CARGOS } from "../data/cargos";
 
 const renderApp = (ruta) =>
-  render(
-    <MemoryRouter initialEntries={[ruta]}>
-      <App />
-    </MemoryRouter>
-  );
+    render(
+        <MemoryRouter initialEntries={[ruta]}>
+          <App />
+        </MemoryRouter>
+    );
+
+// RUT con dígito verificador válido.
+const RUT_VALIDO = "12.345.678-5";
+
+const crearCv = () => new File(["%PDF-1.4 cv de prueba"], "cv.pdf", { type: "application/pdf" });
 
 async function completar({ correo = "nuevo.postulante@correo.com" } = {}) {
   await userEvent.type(screen.getByLabelText(/Nombre completo/), "Paula Nueva");
   await userEvent.type(screen.getByLabelText(/Correo electrónico/), correo);
   await userEvent.type(screen.getByLabelText(/Teléfono/), "+56 9 1234 5678");
-  await userEvent.selectOptions(screen.getByLabelText(/Experiencia en el área/), "1 a 3 años");
-  await userEvent.selectOptions(screen.getByLabelText(/Disponibilidad/), "Inmediata");
-  await userEvent.click(screen.getByLabelText(/Autorizo el uso de mis datos/));
+  await userEvent.type(screen.getByLabelText(/RUT/), RUT_VALIDO);
+  await userEvent.upload(document.getElementById("post-cv"), crearCv());
 }
+
+// La postulación avisa al backend por correo (/api/postular); en los tests se simula la respuesta.
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({}) })));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("Vacantes iniciales", () => {
   it("incluye los 10 cargos solicitados, todos publicados", () => {
@@ -30,17 +43,17 @@ describe("Vacantes iniciales", () => {
 });
 
 describe("Portal de empleos", () => {
-  it("la bienvenida tiene un único botón que lleva al listado de vacantes", async () => {
+  it("los botones de la bienvenida llevan al listado de vacantes", async () => {
     renderApp("/empleos");
     const botones = screen.getAllByRole("link", { name: /Explorar oportunidades/ });
-    expect(botones).toHaveLength(1);
+    botones.forEach((boton) => expect(boton).toHaveAttribute("href", "/oportunidades"));
     await userEvent.click(botones[0]);
     expect(screen.getByRole("heading", { name: "Oportunidades abiertas" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Explorar oportunidades/ })).not.toBeInTheDocument();
   });
 
   it("muestra todas las vacantes y permite filtrar por texto", async () => {
-    renderApp("/empleos/vacantes");
+    renderApp("/oportunidades");
     expect(screen.getAllByRole("link", { name: /Ver detalle y postular/ })).toHaveLength(10);
     await userEvent.type(screen.getByLabelText("Buscar vacantes"), "contable");
     expect(screen.getAllByRole("link", { name: /Ver detalle y postular/ })).toHaveLength(1);
@@ -49,7 +62,7 @@ describe("Portal de empleos", () => {
 
   it("el login tiene un acceso visible al portal de empleos", () => {
     renderApp("/login");
-    expect(screen.getByRole("link", { name: /Portal de empleos/ })).toHaveAttribute("href", "/empleos");
+    expect(screen.getByRole("link", { name: /portal de empleos/i })).toHaveAttribute("href", "/empleos");
   });
 });
 
@@ -57,21 +70,25 @@ describe("Postulación pública", () => {
   it("valida los campos obligatorios y no envía", async () => {
     renderApp("/postular/1");
     await userEvent.click(screen.getByRole("button", { name: /Enviar postulación/ }));
-    expect(screen.getByText("Ingresa tu nombre completo.")).toBeInTheDocument();
-    expect(screen.getByText("Selecciona tu nivel de experiencia.")).toBeInTheDocument();
-    expect(screen.getByText(/Debes aceptar el tratamiento/)).toBeInTheDocument();
+    expect(screen.getByText("Por favor ingresa tu nombre completo.")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa tu correo electrónico.")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa tu teléfono de contacto.")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa tu RUT.")).toBeInTheDocument();
+    expect(screen.getByText("Adjunta tu currículum en formato PDF para continuar.")).toBeInTheDocument();
     expect(screen.queryByText("¡Gracias por postular!")).not.toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("al postular, aparece en el sistema con evaluador asignado automáticamente", async () => {
     renderApp("/postular/4");
     await completar();
     await userEvent.click(screen.getByRole("button", { name: /Enviar postulación/ }));
-    expect(screen.getByText("¡Gracias por postular!")).toBeInTheDocument();
-    expect(screen.getByText(/^#\d{3}$/)).toBeInTheDocument();
+    expect(await screen.findByText("¡Gracias por postular!")).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith("/api/postular", expect.objectContaining({ method: "POST" }));
 
     expect(screen.queryByRole("link", { name: "Acceso equipo" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("link", { name: /Volver al inicio/ }));
+    // Hay dos accesos a las vacantes (menú y tarjeta de éxito): ambos llevan al mismo listado.
+    await userEvent.click(screen.getAllByRole("link", { name: /Volver a vacantes/ })[0]);
     await userEvent.click(screen.getByRole("link", { name: "Acceso interno" }));
     await userEvent.type(screen.getByLabelText("Correo institucional"), "ana.torres@gmail.cl");
     await userEvent.type(screen.getByLabelText("Contraseña"), "1234");
@@ -80,7 +97,6 @@ describe("Postulación pública", () => {
 
     const fila = screen.getByText("Paula Nueva").closest("tr");
     expect(within(fila).getByText("Ingeniero de Soporte TI")).toBeInTheDocument();
-    expect(within(fila).getByText("Portal")).toBeInTheDocument();
     expect(within(fila).getByText("Pendiente")).toBeInTheDocument();
     expect(within(fila).getByText(/Carlos Muñoz|Patricia Vega|Rodrigo Núñez/)).toBeInTheDocument();
   });
@@ -89,12 +105,12 @@ describe("Postulación pública", () => {
     const { unmount } = renderApp("/postular/2");
     await completar();
     await userEvent.click(screen.getByRole("button", { name: /Enviar postulación/ }));
-    expect(screen.getByText("¡Gracias por postular!")).toBeInTheDocument();
+    expect(await screen.findByText("¡Gracias por postular!")).toBeInTheDocument();
     unmount();
 
     renderApp("/postular/2");
     await completar();
     await userEvent.click(screen.getByRole("button", { name: /Enviar postulación/ }));
-    expect(screen.getByRole("alert")).toHaveTextContent(/Ya recibimos una postulación/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Ya recibimos una postulación/);
   });
 });

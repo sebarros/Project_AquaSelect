@@ -122,7 +122,7 @@ function SolicitudEditar({ candidatos, solicitudes, onSave }) {
   );
 }
 
-function EvaluacionGuard({ solicitud, usuario, candidato, onSave }) {
+function EvaluacionGuard({ solicitud, usuario, candidato, vacante, onSave }) {
   const navigate = useNavigate();
   const [acceso] = useState(() => {
     if (!solicitud || solicitud.responsable !== usuario.nombre) return "denegado";
@@ -133,6 +133,7 @@ function EvaluacionGuard({ solicitud, usuario, candidato, onSave }) {
     <EvaluationPage
       solicitud={solicitud}
       candidato={candidato}
+      vacante={vacante}
       usuario={usuario}
       soloLectura={acceso === "lectura"}
       onSave={onSave}
@@ -200,18 +201,20 @@ function SolicitudConsulta({ solicitudes, candidatos }) {
   );
 }
 
-function SolicitudEvaluacion({ solicitudes, candidatos, usuario, onSave }) {
+function SolicitudEvaluacion({ solicitudes, candidatos, vacantes, usuario, onSave }) {
   const { id } = useParams();
   const solicitud = solicitudes.find((s) => s.id === Number(id));
   const candidato = solicitud
     ? candidatos.find((c) => c.id === solicitud.candidatoId) ||
       candidatos.find((c) => c.nombre === solicitud.candidato)
     : null;
+  const vacante = solicitud ? vacantes.find((v) => v.id === solicitud.vacanteId) : null;
   return (
     <EvaluacionGuard
       key={id}
       solicitud={solicitud}
       candidato={candidato}
+      vacante={vacante}
       usuario={usuario}
       onSave={onSave}
     />
@@ -566,6 +569,7 @@ function App() {
             <SolicitudEvaluacion
               solicitudes={solicitudes}
               candidatos={candidatos}
+              vacantes={vacantes}
               usuario={usuario}
               onSave={guardarEvaluacion}
             />

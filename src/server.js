@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { Resend } from "resend";
+import { PDFParse } from "pdf-parse";
 import { normalizarRut } from "./utils/rut.js";
 
 const app = express();
@@ -163,6 +164,103 @@ app.post("/api/postular", async (req, res) => {
     return res.status(500).json({
       error: "Ocurrió un error al enviar el aviso de postulación."
     });
+  }
+});
+
+
+// ---------------------------------------------------------------------------
+// Asistente de IA: analiza el CV (PDF) del candidato contra el cargo.
+// ---------------------------------------------------------------------------
+const instrucciones = `Eres un asistente para entrevistadores de AquaChile.
+Recibirás un CARGO y el CV de un candidato. Responde en español, en Markdown,
+siguiendo EXACTAMENTE esta plantilla (sin texto antes ni después):
+
+## Puntaje
+**NN/100**
+
+Una frase que resuma el ajuste del candidato al cargo.
+
+- \`cumple\` **Título en acuicultura:** explicación breve (ejemplo de un requisito que cumple)
+- \`parcial\` **Liderazgo de equipos:** explicación breve (ejemplo de uno que cumple en parte)
+- \`no\` **Licencia clase B:** explicación breve (ejemplo de uno que no cumple o sin información)
+(Usa una línea por cada requisito real del CARGO, con su nombre en negrita.
+Empieza cada línea con \`cumple\`, \`parcial\` o \`no\` entre comillas invertidas. No uses emojis.)
+
+## Resumen
+### Formación
+- título, institución y año
+### Experiencia
+- **cargo** — empresa (años): lo más importante que hizo
+### Habilidades
+- habilidad
+### Datos pendientes
+- información importante para el cargo que no aparece en el CV
+
+## Preguntas
+1. **Pregunta para la entrevista**
+   _Objetivo: qué busca verificar_
+
+(Escribe 5 preguntas basadas en el cargo y en lo que falta en el CV.)
+
+Reglas: evalúa únicamente contra los requisitos escritos en CARGO; no inventes requisitos ni uses los ejemplos de la plantilla como datos. Si el CARGO no trae requisitos, dilo en la frase del puntaje y evalúa solo con lo que el cargo indica. Sé breve (máximo 1 línea por punto). No inventes datos. No consideres edad, género, estado civil, nacionalidad,
+salud, religión ni otros datos personales sensibles.`;
+
+app.post("/api/analizar", async (req, res) => {
+  const { cargo, pdf } = req.body || {};
+  if (typeof cargo !== "string" || !cargo.trim() || typeof pdf !== "string" || !pdf) {
+    return res.status(400).json({ resultado: "Faltan el cargo o el CV en PDF." });
+  }
+  if (!process.env.GROQ_API_KEY) {
+    console.error("Falta configurar GROQ_API_KEY en .env");
+    return res.status(503).json({ resultado: "La IA no está configurada (falta GROQ_API_KEY en el servidor)." });
+  }
+
+  try {
+    // 1) Convertimos el PDF a texto.
+    const archivo = Buffer.from(pdf, "base64");
+    if (!archivo.length || archivo.length > MAX_CV_BYTES) {
+      return res.status(413).json({ resultado: "El CV debe pesar como máximo 5 MB." });
+    }
+    const lector = new PDFParse({ data: archivo });
+    const cv = (await lector.getText()).text.trim();
+    await lector.destroy();
+
+    if (!cv) return res.json({ resultado: "No se encontró texto en el PDF (¿es un escaneo/imagen?)." });
+
+    // 2) Enviamos el cargo y el texto del CV a la IA.
+    const respuesta = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "qwen/qwen3.8-27b",
+        reasoning_format: "hidden",
+        temperature: 0.2,
+        max_completion_tokens: 950,
+        messages: [
+          { role: "system", content: instrucciones },
+          { role: "user", content: `CARGO:\n${cargo}\n\nCV:\n${cv}` }
+        ]
+      })
+    });
+
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+      console.error("Error de Groq:", datos);
+      if (respuesta.status === 429 && datos.error?.message?.includes("Request too large"))
+        return res.json({ resultado: "La consulta es demasiado grande para el plan gratuito de la IA. Prueba con un texto de cargo más corto." });
+      if (respuesta.status === 429)
+        return res.json({ resultado: "Se alcanzó el límite gratuito de la IA. Espera un minuto y vuelve a intentar." });
+      return res.json({ resultado: "Error de Groq: revisa la clave o el modelo." });
+    }
+
+    return res.json({ resultado: datos.choices[0].message.content });
+  } catch (error) {
+    console.error("Error en /api/analizar:", error);
+    return res.json({ resultado: "No se pudo leer el PDF o conectar con la IA." });
   }
 });
 

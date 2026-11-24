@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Campo, { claseControl } from "../components/Campo";
+import AsistenteIA from "../components/AsistenteIA";
 import { ESTADOS } from "../data/initialData";
 import { validarEvaluacion, esValido } from "../utils/validators";
 import { hoyISO } from "../utils/dates";
@@ -14,7 +15,7 @@ function formatearEntrevista(fecha) {
   return new Intl.DateTimeFormat("es-CL", { dateStyle: "full", timeStyle: "short" }).format(new Date(fecha));
 }
 
-function EvaluationPage({ solicitud, candidato, usuario, soloLectura = false, onSave, onCancel }) {
+function EvaluationPage({ solicitud, candidato, vacante, usuario, soloLectura = false, onSave, onCancel }) {
   const hoy = hoyISO();
   const [form, setForm] = useState({
     fechaEvaluacion: solicitud?.fechaEvaluacion || hoy,
@@ -41,6 +42,12 @@ function EvaluationPage({ solicitud, candidato, usuario, soloLectura = false, on
       </div>
     );
   }
+
+  // Texto inicial para el asistente de IA: cargo + requisitos de la vacante (si existe).
+  const textoCargo = [
+    `Cargo: ${solicitud.cargo || ""}`,
+    vacante?.requisitos?.length ? `Requisitos:\n- ${vacante.requisitos.join("\n- ")}` : ""
+  ].filter(Boolean).join("\n");
 
   const errores = validarEvaluacion(form, hoy, solicitud.fechaEvaluacion);
   const visibles = enviado ? errores : {};
@@ -97,6 +104,8 @@ function EvaluationPage({ solicitud, candidato, usuario, soloLectura = false, on
       </div>
 
       {solicitud.observaciones && <div className="info-panel mb-4"><strong>Observaciones de la solicitud</strong><span>{solicitud.observaciones}</span></div>}
+
+      {!soloLectura && <AsistenteIA key={solicitud.id} cargoInicial={textoCargo} />}
 
       <div className="content-card mb-4 interview-card">
         <div className="card-body p-4 p-md-5">
