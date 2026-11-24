@@ -40,12 +40,14 @@ function NoEncontrada() {
 }
 
 function Protegida({ usuario, aviso, onCerrarAviso, onLogout }) {
+  const { pathname } = useLocation();
   if (!usuario) return <Navigate to="/login" replace />;
+  const esPanelPrincipal = pathname === "/";
   return (
-    <div className="app-shell">
+    <div className={`app-shell${esPanelPrincipal ? " dashboard-shell" : ""}`}>
       <AppNavbar usuario={usuario} onLogout={onLogout} />
       <Aviso aviso={aviso} onCerrar={onCerrarAviso} />
-      <main className="page-content">
+      <main className={`page-content${esPanelPrincipal ? " dashboard-page-content" : ""}`}>
         <Outlet />
       </main>
     </div>
