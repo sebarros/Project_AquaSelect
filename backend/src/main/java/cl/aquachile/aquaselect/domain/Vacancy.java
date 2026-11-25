@@ -49,6 +49,8 @@ public class Vacancy {
 
     private LocalDate fechaPublicacion = LocalDate.now();
     private Integer postulaciones = 0;
+    @Column(nullable = false)
+    private Integer cupos = 1;
 
     // Constructor público para creación desde controladores y uso por JPA.
     public Vacancy() {
@@ -69,6 +71,7 @@ public class Vacancy {
     public List<String> getBeneficios() { return beneficios; }
     public LocalDate getFechaPublicacion() { return fechaPublicacion; }
     public Integer getPostulaciones() { return postulaciones; }
+    public Integer getCupos() { return cupos == null ? 1 : cupos; }
 
     public void setTitulo(String v) { titulo = v; }
     public void setArea(String v) { area = v; }
@@ -93,4 +96,6 @@ public class Vacancy {
     }
 
     public void setPostulaciones(Integer v) { postulaciones = v; }
+    public void setCupos(Integer v) { cupos = v; }
+    public void setFechaPublicacion(LocalDate v) { fechaPublicacion = v; }
 }

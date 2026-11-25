@@ -39,6 +39,7 @@ public class AuthController {
         jwt = j;
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirements
     @PostMapping("/login")
     public Map<String, Object> login(@Valid @RequestBody Login in) {
 

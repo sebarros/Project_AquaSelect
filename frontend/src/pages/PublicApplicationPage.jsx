@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import logoAquaSelect from "../../docs/img/logo-aquaselect.png";
+import logoAquaSelect from "../assets/logo-aquaselect-docs.png";
 import { normalizarRut } from "../utils/rut";
 import { normalizarListaVacante } from "../utils/vacancies";
 
@@ -81,6 +81,7 @@ function PublicApplicationPage({ vacantes, onApply }) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [enviado, setEnviado] = useState(false);
+  const [vacanteEnviada, setVacanteEnviada] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [navbarDesplazado, setNavbarDesplazado] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -173,6 +174,7 @@ function PublicApplicationPage({ vacantes, onApply }) {
         setError(resultado.error);
         return;
       }
+      setVacanteEnviada(vacante);
       setEnviado(true);
     } catch (submitError) {
       console.error("No se pudo completar la postulación:", submitError);
@@ -226,6 +228,22 @@ function PublicApplicationPage({ vacantes, onApply }) {
     </footer>
   );
 
+  if (enviado && vacanteEnviada) {
+    return (
+      <div className="public-portal public-application-wrap">
+        {navbar}
+        <main className="public-application-card public-success-card">
+          <div className="public-success-icon">✓</div>
+          <span className="public-kicker public-kicker-blue">POSTULACIÓN RECIBIDA</span>
+          <h1>¡Gracias por postular!</h1>
+          <p>Tu postulación para <strong>{vacanteEnviada.titulo}</strong> fue registrada correctamente. El equipo de reclutamiento podrá revisar tus antecedentes desde el sistema interno.</p>
+          <Link className="btn btn-primary" to="/oportunidades">Volver a vacantes</Link>
+        </main>
+        {footer}
+      </div>
+    );
+  }
+
   if (!vacante) {
     return (
       <div className="public-portal public-application-wrap">
@@ -243,16 +261,7 @@ function PublicApplicationPage({ vacantes, onApply }) {
   return (
     <div className="public-portal public-application-wrap">
       {navbar}
-      {enviado ? (
-        <main className="public-application-card public-success-card">
-          <div className="public-success-icon">✓</div>
-          <span className="public-kicker public-kicker-blue">POSTULACIÓN RECIBIDA</span>
-          <h1>¡Gracias por postular!</h1>
-          <p>Tu postulación para <strong>{vacante.titulo}</strong> fue registrada correctamente. El equipo de reclutamiento podrá revisar tus antecedentes desde el sistema interno.</p>
-          <Link className="btn btn-primary" to="/oportunidades">Volver a vacantes</Link>
-        </main>
-      ) : (
-        <main className="public-application-layout">
+      <main className="public-application-layout">
           <aside className="public-application-info">
             <section className="public-vacancy-info-card public-vacancy-overview-card">
               <span className="public-vacancy-kicker"><span aria-hidden="true">●</span> POSTULACIÓN</span>
@@ -283,9 +292,6 @@ function PublicApplicationPage({ vacantes, onApply }) {
                 <div className="public-vacancy-fact">
                   <span className="public-vacancy-fact-icon" aria-hidden="true">$</span>
                   <p><strong>Renta:</strong> {vacante.salario || "A convenir"}</p>
-                </div>
-                <div className="public-vacancy-fact">
-                  <span className="public-vacancy-fact-icon" aria-hidden="true">☰</span>
                   <p><strong>Cupos:</strong> {vacante.cupos ?? 1}</p>
                 </div>
               </div>
@@ -470,7 +476,6 @@ function PublicApplicationPage({ vacantes, onApply }) {
             </form>
           </section>
         </main>
-      )}
       {footer}
     </div>
   );

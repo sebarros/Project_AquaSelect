@@ -14,6 +14,9 @@ export function normalizarListaVacante(valor) {
 export function normalizarVacante(vacante) {
   return {
     ...vacante,
+    cupos: Number.isInteger(Number(vacante.cupos)) && Number(vacante.cupos) > 0
+      ? Number(vacante.cupos)
+      : 1,
     responsabilidades: normalizarListaVacante(vacante.responsabilidades),
     requisitos: normalizarListaVacante(vacante.requisitos),
     beneficios: normalizarListaVacante(vacante.beneficios)

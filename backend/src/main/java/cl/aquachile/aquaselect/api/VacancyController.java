@@ -8,6 +8,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.*;
 
 import java.util.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/vacancies")
@@ -37,10 +38,12 @@ public class VacancyController {
         m.put("estado", Objects.toString(v.getEstado(), "Borrador"));
         m.put("fechaPublicacion", v.getFechaPublicacion().toString());
         m.put("postulaciones", v.getPostulaciones());
+        m.put("cupos", v.getCupos());
 
         return m;
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirements
     @GetMapping("/public")
     public List<Map<String, Object>> pub() {
         return repo.findAll().stream()
@@ -69,29 +72,73 @@ public class VacancyController {
             @PathVariable Long id,
             @RequestBody Map<String, Object> d
     ) {
-        return map(repo.save(from(
-                d,
-                repo.findById(id).orElseThrow()
-        )));
+        Vacancy existente = repo.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Vacante no encontrada"));
+        return map(repo.save(from(d, existente)));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ANALISTA')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
+        if (!repo.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Vacante no encontrada");
+        }
         repo.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 
     private Vacancy from(Map<String, Object> d, Vacancy v) {
-        v.setTitulo(s(d, "titulo"));
-        v.setArea(s(d, "area"));
-        v.setUbicacion(s(d, "ubicacion"));
-        v.setModalidad(s(d, "modalidad"));
+        String titulo = s(d, "titulo").trim();
+        String area = s(d, "area").trim();
+        String ubicacion = s(d, "ubicacion").trim();
+        String modalidad = s(d, "modalidad").trim();
+        String descripcion = s(d, "descripcion").trim();
+        String estado = s(d, "estado").trim();
+
+        if (titulo.isEmpty() || area.isEmpty() || ubicacion.isEmpty() || descripcion.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cargo, área, ubicación y descripción son obligatorios"
+            );
+        }
+        if (!List.of("Presencial", "Híbrida", "Remota").contains(modalidad)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Modalidad no válida"
+            );
+        }
+        if (!List.of("Borrador", "Publicada", "Cerrada").contains(estado)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Estado de vacante no válido"
+            );
+        }
+
+        Integer cupos;
+        try {
+            cupos = Integer.valueOf(Objects.toString(d.getOrDefault("cupos", 1)).trim());
+        } catch (NumberFormatException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Los cupos deben ser un número entero"
+            );
+        }
+        if (cupos < 1 || cupos > 10000) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Los cupos deben estar entre 1 y 10000"
+            );
+        }
+
+        boolean comienzaPublicacion = "Publicada".equals(estado)
+                && !"Publicada".equalsIgnoreCase(Objects.toString(v.getEstado(), ""));
+        v.setTitulo(titulo);
+        v.setArea(area);
+        v.setUbicacion(ubicacion);
+        v.setModalidad(modalidad);
         v.setJornada(s(d, "jornada"));
         v.setTipoContrato(s(d, "tipoContrato"));
         v.setSalario(s(d, "salario"));
-        v.setDescripcion(s(d, "descripcion"));
-        v.setEstado(s(d, "estado"));
+        v.setDescripcion(descripcion);
+        v.setEstado(estado);
+        v.setCupos(cupos);
+        if (comienzaPublicacion) v.setFechaPublicacion(java.time.LocalDate.now());
         v.setResponsabilidades(list(d, "responsabilidades"));
         v.setRequisitos(list(d, "requisitos"));
         v.setBeneficios(list(d, "beneficios"));

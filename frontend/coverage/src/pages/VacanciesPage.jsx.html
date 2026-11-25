@@ -1,0 +1,331 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/pages/VacanciesPage.jsx</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/pages</a> VacanciesPage.jsx</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>56/56</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">90.32% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>28/31</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>38/38</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>39/39</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line high'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">273x</span>
+<span class="cline-any cline-yes">273x</span>
+<span class="cline-any cline-yes">273x</span>
+<span class="cline-any cline-yes">273x</span>
+<span class="cline-any cline-yes">273x</span>
+<span class="cline-any cline-yes">273x</span>
+<span class="cline-any cline-yes">143x</span>
+<span class="cline-any cline-yes">143x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">213x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">273x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">1369x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2250x</span>
+<span class="cline-any cline-yes">1350x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">37x</span>
+<span class="cline-any cline-yes">28x</span>
+<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">1347x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useMemo, useState } from "react";
+import { CARGOS, FAMILIAS_CARGO } from "../data/cargos";
+import { listaVacanteATextarea, textareaAListaVacante } from "../utils/vacancies";
+&nbsp;
+const vacanteVacia = {
+  titulo: "", area: "", ubicacion: "", modalidad: "Híbrida", jornada: "Jornada completa",
+  tipoContrato: "Indefinido", salario: "", cupos: 1, descripcion: "", responsabilidades: "", requisitos: "", beneficios: "", estado: "Borrador"
+};
+&nbsp;
+function VacanciesPage({ vacantes, onSave, onDelete }) {
+  const [form, setForm] = useState(null);
+  const [busqueda, setBusqueda] = useState("");
+  const [filtro, setFiltro] = useState("Todas");
+  const [eliminar, setEliminar] = useState(null);
+  const [errorForm, setErrorForm] = useState("");
+  const lista = useMemo(() =&gt; vacantes.filter((v) =&gt; {
+    const texto = `${v.titulo} ${v.area} ${v.ubicacion}`.toLowerCase();
+    return texto.includes(busqueda.toLowerCase()) &amp;&amp; (filtro === "Todas" || v.estado === filtro);
+  }), [vacantes, busqueda, filtro]);
+&nbsp;
+  function cambiar(campo, valor) { setForm((actual) =&gt; ({ ...actual, [campo]: valor })); }
+&nbsp;
+  function editarVacante(vacante) {
+    // Los textarea trabajan con texto; el modelo de vacantes conserva arreglos.
+    setForm({
+      ...vacante,
+      responsabilidades: listaVacanteATextarea(vacante.responsabilidades),
+      requisitos: listaVacanteATextarea(vacante.requisitos),
+      beneficios: listaVacanteATextarea(vacante.beneficios)
+    });
+  }
+&nbsp;
+  function guardar(event) {
+    event.preventDefault();
+    const faltantes = [
+      ["nombre del cargo", form.titulo], ["área", form.area], ["ubicación", form.ubicacion],
+      ["descripción", form.descripcion], ["requisitos", form.requisitos]
+    ].filter(([, valor]) =&gt; !String(valor).trim()).map(([nombre]) =&gt; nombre);
+    if (faltantes.length) { setErrorForm(`Completa los campos obligatorios: ${faltantes.join(", ")}.`); return; }
+    setErrorForm("");
+    onSave({
+      ...form,
+      cupos: Number(form.cupos || <span class="branch-1 cbranch-no" title="branch not covered" >1)</span>,
+      titulo: form.titulo.trim(),
+      area: form.area.trim(),
+      ubicacion: form.ubicacion.trim(),
+      descripcion: form.descripcion.trim(),
+      responsabilidades: textareaAListaVacante(form.responsabilidades),
+      requisitos: textareaAListaVacante(form.requisitos),
+      beneficios: textareaAListaVacante(form.beneficios)
+    });
+    setForm(null);
+  }
+&nbsp;
+  return &lt;div className="container page-container"&gt;
+    &lt;div className="page-header"&gt;&lt;div&gt;&lt;p className="eyebrow"&gt;RECLUTAMIENTO&lt;/p&gt;&lt;h1&gt;Administrar vacantes&lt;/h1&gt;&lt;p&gt;Crea oportunidades, actualiza sus detalles y controla qué ofertas se muestran en el portal público.&lt;/p&gt;&lt;/div&gt;&lt;button className="btn btn-primary" onClick={() =&gt; { setErrorForm(""); setForm({ ...vacanteVacia }); }}&gt;+ Nueva vacante&lt;/button&gt;&lt;/div&gt;
+    &lt;div className="vacancy-stats"&gt;&lt;div&gt;&lt;span&gt;Total&lt;/span&gt;&lt;strong&gt;{vacantes.length}&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Publicadas&lt;/span&gt;&lt;strong&gt;{vacantes.filter((v) =&gt; v.estado === "Publicada").length}&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Borradores&lt;/span&gt;&lt;strong&gt;{vacantes.filter((v) =&gt; v.estado === "Borrador").length}&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Cerradas&lt;/span&gt;&lt;strong&gt;{vacantes.filter((v) =&gt; v.estado === "Cerrada").length}&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;
+    {form &amp;&amp; &lt;div className="content-card vacancy-editor"&gt;&lt;div className="vacancy-editor-heading"&gt;&lt;div&gt;&lt;p className="eyebrow"&gt;{form.id ? "ACTUALIZAR PUBLICACIÓN" : "NUEVA PUBLICACIÓN"}&lt;/p&gt;&lt;h2&gt;{form.id ? "Editar vacante" : "Crear vacante"}&lt;/h2&gt;&lt;/div&gt;&lt;button className="btn btn-outline-secondary" type="button" onClick={() =&gt; setForm(null)}&gt;Cerrar&lt;/button&gt;&lt;/div&gt;
+      &lt;form onSubmit={guardar}&gt;&lt;div className="row g-3"&gt;
+        &lt;div className="col-md-6"&gt;&lt;label className="form-label" htmlFor="vac-titulo"&gt;Nombre del cargo *&lt;/label&gt;&lt;input id="vac-titulo" className="form-control" required value={form.titulo} onChange={(e) =&gt; cambiar("titulo", e.target.value)} placeholder="Ej. Analista de Personas" list="vac-cargos" /&gt;&lt;datalist id="vac-cargos"&gt;{CARGOS.map((c) =&gt; &lt;option key={c} value={c} /&gt;)}&lt;/datalist&gt;&lt;/div&gt;
+        &lt;div className="col-md-6"&gt;&lt;label className="form-label" htmlFor="vac-area"&gt;Área o familia *&lt;/label&gt;&lt;select id="vac-area" className="form-select" required value={form.area} onChange={(e) =&gt; cambiar("area", e.target.value)}&gt;&lt;option value=""&gt;Selecciona un área&lt;/option&gt;{FAMILIAS_CARGO.map((f) =&gt; &lt;option key={f}&gt;{f}&lt;/option&gt;)}&lt;/select&gt;&lt;/div&gt;
+        &lt;div className="col-md-6"&gt;&lt;label className="form-label" htmlFor="vac-ubicacion"&gt;Ubicación *&lt;/label&gt;&lt;input id="vac-ubicacion" className="form-control" required value={form.ubicacion} onChange={(e) =&gt; cambiar("ubicacion", e.target.value)} placeholder="Ciudad o remoto" /&gt;&lt;/div&gt;
+        &lt;div className="col-md-3"&gt;&lt;label className="form-label" htmlFor="vac-modalidad"&gt;Modalidad&lt;/label&gt;&lt;select id="vac-modalidad" className="form-select" value={form.modalidad} onChange={(e) =&gt; cambiar("modalidad", e.target.value)}&gt;&lt;option&gt;Presencial&lt;/option&gt;&lt;option&gt;Híbrida&lt;/option&gt;&lt;option&gt;Remota&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+        &lt;div className="col-md-3"&gt;&lt;label className="form-label" htmlFor="vac-jornada"&gt;Jornada&lt;/label&gt;&lt;select id="vac-jornada" className="form-select" value={form.jornada} onChange={(e) =&gt; cambiar("jornada", e.target.value)}&gt;&lt;option&gt;Jornada completa&lt;/option&gt;&lt;option&gt;Media jornada&lt;/option&gt;&lt;option&gt;Por proyecto&lt;/option&gt;&lt;option&gt;Part-time&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+        &lt;div className="col-md-6"&gt;&lt;label className="form-label" htmlFor="vac-contrato"&gt;Tipo de contrato&lt;/label&gt;&lt;input id="vac-contrato" className="form-control" value={form.tipoContrato} onChange={(e) =&gt; cambiar("tipoContrato", e.target.value)} /&gt;&lt;/div&gt;
+        &lt;div className="col-md-3"&gt;&lt;label className="form-label" htmlFor="vac-salario"&gt;Renta / salario&lt;/label&gt;&lt;input id="vac-salario" className="form-control" value={form.salario} onChange={(e) =&gt; cambiar("salario", e.target.value)} placeholder="A convenir" /&gt;&lt;/div&gt;
+        &lt;div className="col-md-3"&gt;&lt;label className="form-label" htmlFor="vac-cupos"&gt;Cupos disponibles *&lt;/label&gt;&lt;input id="vac-cupos" type="number" min="1" max="10000" step="1" required className="form-control" value={form.cupos ?? <span class="branch-1 cbranch-no" title="branch not covered" >1} o</span>nChange={(e) =&gt; cambiar("cupos", e.target.value)} /&gt;&lt;/div&gt;
+        &lt;div className="col-md-3"&gt;&lt;label className="form-label" htmlFor="vac-estado"&gt;Estado&lt;/label&gt;&lt;select id="vac-estado" className="form-select" value={form.estado} onChange={(e) =&gt; cambiar("estado", e.target.value)}&gt;&lt;option&gt;Borrador&lt;/option&gt;&lt;option&gt;Publicada&lt;/option&gt;&lt;option&gt;Cerrada&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+        &lt;div className="col-12"&gt;&lt;label className="form-label" htmlFor="vac-descripcion"&gt;Descripción del cargo *&lt;/label&gt;&lt;textarea id="vac-descripcion" className="form-control" rows="3" required value={form.descripcion} onChange={(e) =&gt; cambiar("descripcion", e.target.value)} /&gt;&lt;/div&gt;
+        &lt;div className="col-md-4"&gt;&lt;label className="form-label" htmlFor="vac-responsabilidades"&gt;Responsabilidades&lt;/label&gt;&lt;textarea id="vac-responsabilidades" className="form-control" rows="5" value={form.responsabilidades} onChange={(e) =&gt; cambiar("responsabilidades", e.target.value)} placeholder="Una responsabilidad por línea" /&gt;&lt;/div&gt;
+        &lt;div className="col-md-4"&gt;&lt;label className="form-label" htmlFor="vac-requisitos"&gt;Requisitos *&lt;/label&gt;&lt;textarea id="vac-requisitos" className="form-control" rows="5" required value={form.requisitos} onChange={(e) =&gt; cambiar("requisitos", e.target.value)} placeholder="Un requisito por línea" /&gt;&lt;/div&gt;
+        &lt;div className="col-md-4"&gt;&lt;label className="form-label" htmlFor="vac-beneficios"&gt;Beneficios&lt;/label&gt;&lt;textarea id="vac-beneficios" className="form-control" rows="5" value={form.beneficios} onChange={(e) =&gt; cambiar("beneficios", e.target.value)} placeholder="Un beneficio por línea" /&gt;&lt;/div&gt;
+      &lt;/div&gt;{errorForm &amp;&amp; &lt;div className="alert alert-danger mt-3 mb-0" role="alert"&gt;{errorForm}&lt;/div&gt;}&lt;div className="action-buttons mt-4"&gt;&lt;button className="btn btn-primary" type="submit"&gt;Guardar vacante&lt;/button&gt;&lt;button className="btn btn-outline-secondary" type="button" onClick={() =&gt; setForm(null)}&gt;Cancelar&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;
+    &lt;/div&gt;}
+    &lt;div className="content-card"&gt;&lt;div className="vacancy-filters"&gt;&lt;input className="form-control" value={busqueda} onChange={(e) =&gt; setBusqueda(e.target.value)} placeholder="Buscar por cargo, área o ubicación" /&gt;&lt;select className="form-select" value={filtro} onChange={(e) =&gt; setFiltro(e.target.value)}&gt;&lt;option&gt;Todas&lt;/option&gt;&lt;option&gt;Publicada&lt;/option&gt;&lt;option&gt;Borrador&lt;/option&gt;&lt;option&gt;Cerrada&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;div className="table-responsive"&gt;&lt;table className="table table-hover align-middle mb-0"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Vacante&lt;/th&gt;&lt;th&gt;Ubicación&lt;/th&gt;&lt;th&gt;Modalidad&lt;/th&gt;&lt;th&gt;Estado&lt;/th&gt;&lt;th&gt;Cupos&lt;/th&gt;&lt;th&gt;Postulaciones&lt;/th&gt;&lt;th&gt;Acciones&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{lista.map((v) =&gt; &lt;tr key={v.id}&gt;&lt;td&gt;&lt;strong&gt;{v.titulo}&lt;/strong&gt;&lt;small className="d-block text-secondary"&gt;{v.area}&lt;/small&gt;&lt;/td&gt;&lt;td&gt;{v.ubicacion}&lt;/td&gt;&lt;td&gt;{v.modalidad}&lt;/td&gt;&lt;td&gt;&lt;span className={`vacancy-status ${v.estado.toLowerCase()}`}&gt;{v.estado}&lt;/span&gt;&lt;/td&gt;&lt;td&gt;{v.cupos ?? <span class="branch-1 cbranch-no" title="branch not covered" >1}&lt;/td&gt;</span>&lt;td&gt;{v.postulaciones || 0}&lt;/td&gt;&lt;td&gt;&lt;div className="vacancy-row-actions"&gt;{v.estado !== "Cerrada" &amp;&amp; &lt;button className="btn btn-sm btn-outline-secondary" onClick={() =&gt; onSave({ ...v, estado: v.estado === "Publicada" ? "Borrador" : "Publicada" })}&gt;{v.estado === "Publicada" ? "Despublicar" : "Publicar"}&lt;/button&gt;}&lt;button className="btn btn-sm btn-outline-primary" onClick={() =&gt; { setErrorForm(""); editarVacante(v); }}&gt;Editar&lt;/button&gt;&lt;button className="btn btn-sm btn-outline-danger" onClick={() =&gt; setEliminar(v)}&gt;Eliminar&lt;/button&gt;&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+      {!lista.length &amp;&amp; &lt;div className="empty-state"&gt;No hay vacantes que coincidan con la búsqueda.&lt;/div&gt;}
+    &lt;/div&gt;
+    {eliminar &amp;&amp; &lt;div className="modal-confirmacion-overlay"&gt;&lt;div className="modal-confirmacion"&gt;&lt;h2&gt;¿Eliminar vacante?&lt;/h2&gt;&lt;p&gt;Se eliminará la publicación &lt;strong&gt;{eliminar.titulo}&lt;/strong&gt; del portal.&lt;/p&gt;&lt;div className="modal-acciones"&gt;&lt;button className="btn btn-outline-secondary" onClick={() =&gt; setEliminar(null)}&gt;Cancelar&lt;/button&gt;&lt;button className="btn btn-danger" onClick={() =&gt; { onDelete(eliminar.id); setEliminar(null); }}&gt;Eliminar vacante&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;}
+  &lt;/div&gt;;
+}
+export default VacanciesPage;
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-11-25T12:48:23.666Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

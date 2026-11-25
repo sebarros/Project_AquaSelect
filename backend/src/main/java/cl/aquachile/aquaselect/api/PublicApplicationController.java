@@ -34,6 +34,7 @@ public class PublicApplicationController {
         this.storage = storage;
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirements
     @PostMapping("/applications")
     @Transactional
     public Map<String, Object> apply(@RequestBody Map<String, Object> data) {
@@ -43,7 +44,14 @@ public class PublicApplicationController {
             }
         }
 
-        Vacancy vacancy = vacancies.findById(Long.valueOf(data.get("vacanteId").toString())).orElseThrow();
+        String correo = data.get("correo").toString().trim();
+        if (!correo.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Correo electrónico no válido");
+        }
+
+        Vacancy vacancy = vacancies.findById(Long.valueOf(data.get("vacanteId").toString()))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Vacante no encontrada"));
         if (!"Publicada".equalsIgnoreCase(vacancy.getEstado())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vacante no disponible");
         }
@@ -63,8 +71,12 @@ public class PublicApplicationController {
 
         Long candidateId = candidate.getId();
         if (apps.findAll().stream().anyMatch(item ->
+                item.getCandidate() != null &&
+                item.getCandidate().getId() != null &&
                 item.getCandidate().getId().equals(candidateId) &&
-                item.getVacancy() != null && item.getVacancy().getId().equals(vacancy.getId()))) {
+                item.getVacancy() != null &&
+                item.getVacancy().getId() != null &&
+                item.getVacancy().getId().equals(vacancy.getId()))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ya existe una postulación para esta vacante");
         }
@@ -100,7 +112,8 @@ public class PublicApplicationController {
                 Objects.toString(data.get("nombreArchivo"), "curriculum.pdf"),
                 objectPath, MediaType.APPLICATION_PDF_VALUE, bytes.length));
 
-        vacancy.setPostulaciones(vacancy.getPostulaciones() + 1);
+        int postulacionesActuales = vacancy.getPostulaciones() == null ? 0 : vacancy.getPostulaciones();
+        vacancy.setPostulaciones(postulacionesActuales + 1);
         vacancies.save(vacancy);
 
         try {

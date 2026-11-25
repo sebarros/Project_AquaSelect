@@ -132,7 +132,14 @@ public class ApplicationController {
         }
 
         if (d.get("estado") != null) {
-            a.setEstado(s(d, "estado"));
+            String estado = s(d, "estado").trim();
+            if (!List.of("Pendiente", "En proceso", "Finalizada").contains(estado)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Estado no válido. Usa Pendiente, En proceso o Finalizada"
+                );
+            }
+            a.setEstado(estado);
         }
 
         if (d.get("resultado") != null) {

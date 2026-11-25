@@ -75,6 +75,10 @@ function AsistenteIA({ cargoInicial = "" }) {
         <p className="text-secondary">
           Sube el CV en PDF y la IA resume el perfil, compara con los requisitos y sugiere preguntas para la entrevista.
         </p>
+        <div className="alert alert-warning" role="note">
+          Para demostraciones y pruebas utiliza únicamente CV ficticios y sin datos personales reales.
+          El documento se procesa mediante un proveedor externo de IA.
+        </div>
 
         <label htmlFor="ia-cargo" className="form-label">Cargo y requisitos</label>
         <textarea id="ia-cargo" className="form-control mb-3" rows="5" value={cargo}
