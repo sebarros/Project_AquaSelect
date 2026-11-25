@@ -7,9 +7,9 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+**/node_modules
+**/dist
+**/dist-ssr
 *.local
 
 # Editor directories and files
@@ -27,3 +27,15 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Local secrets and persistent data
+.env
+backend/.env
+backend/data/
+data/
+backend/**/target/
+**/target/
+**/dist/
+**/node_modules/
+
+frontend/.env
