@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import logoAquaSelect from "../assets/logo-aquaselect-docs.png";
+import logoAquaSelect from "../../docs/img/logo-aquaselect.png";
 import { normalizarRut } from "../utils/rut";
 import { normalizarListaVacante } from "../utils/vacancies";
 
@@ -283,6 +283,10 @@ function PublicApplicationPage({ vacantes, onApply }) {
                 <div className="public-vacancy-fact">
                   <span className="public-vacancy-fact-icon" aria-hidden="true">$</span>
                   <p><strong>Renta:</strong> {vacante.salario || "A convenir"}</p>
+                </div>
+                <div className="public-vacancy-fact">
+                  <span className="public-vacancy-fact-icon" aria-hidden="true">☰</span>
+                  <p><strong>Cupos:</strong> {vacante.cupos ?? 1}</p>
                 </div>
               </div>
             </section>

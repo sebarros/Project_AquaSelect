@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useNavigate } from "react-router-dom";
 import App from "./App";
@@ -13,10 +13,10 @@ function Espia() {
 
 function renderApp(ruta = "/") {
   return render(
-      <MemoryRouter initialEntries={[ruta]}>
-        <Espia />
-        <App />
-      </MemoryRouter>
+    <MemoryRouter initialEntries={[ruta]}>
+      <Espia />
+      <App />
+    </MemoryRouter>
   );
 }
 
@@ -24,11 +24,17 @@ async function login(correo = "ana.torres@gmail.cl", password = "1234") {
   await userEvent.type(screen.getByLabelText("Correo institucional"), correo);
   if (password) await userEvent.type(screen.getByLabelText("Contraseña"), password);
   await userEvent.click(screen.getByRole("button", { name: "Ingresar al sistema" }));
+  // El login ahora llama a la API: se espera a que entre (aparece "Cerrar sesión") o a que muestre un error.
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", { name: "Cerrar sesión" }) || screen.queryAllByRole("alert").length > 0
+    ).toBeTruthy()
+  );
 }
 
 const filaDe = (texto) => screen.getByText(texto).closest("tr");
 const abrirMenu = (fila) =>
-    userEvent.click(within(fila).getByRole("button", { name: /Acciones de la solicitud/ }));
+  userEvent.click(within(fila).getByRole("button", { name: /Acciones de la solicitud/ }));
 
 describe("Login", () => {
   it("el campo de contraseña inicia vacío", () => {
@@ -47,10 +53,10 @@ describe("Login", () => {
   it("sin contraseña o con una incorrecta muestra error y no entra", async () => {
     renderApp("/login");
     await login("ana.torres@gmail.cl", "");
-    expect(screen.getByText("Ingresa tu contraseña.")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa la contraseña.")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Contraseña"), "9999");
     await userEvent.click(screen.getByRole("button", { name: "Ingresar al sistema" }));
-    expect(screen.getByText(/Correo o contraseña incorrectos/)).toBeInTheDocument();
+    expect(await screen.findByText(/Correo o contraseña incorrectos/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
   });
 
@@ -58,7 +64,7 @@ describe("Login", () => {
     renderApp("/login");
     await login("ana.torres@gmail.cl", "9999");
     await userEvent.click(screen.getByRole("button", { name: "Ingresar al sistema" }));
-    expect(screen.getByText(/Correo o contraseña incorrectos/)).toBeInTheDocument();
+    expect(await screen.findByText(/Correo o contraseña incorrectos/)).toBeInTheDocument();
 
     const password = screen.getByLabelText("Contraseña");
     await userEvent.clear(password);
@@ -68,8 +74,8 @@ describe("Login", () => {
     expect(password).toHaveClass("is-invalid");
 
     await userEvent.click(screen.getByRole("button", { name: "Ingresar al sistema" }));
+    expect(await screen.findByRole("heading", { name: "Hola, Ana Torres" })).toBeInTheDocument();
     expect(screen.queryByText(/Correo o contraseña incorrectos/)).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Hola, Ana Torres" })).toBeInTheDocument();
   });
 
   it("login correcto lleva al dashboard y cerrar sesión vuelve al login", async () => {
@@ -77,7 +83,7 @@ describe("Login", () => {
     await login();
     expect(screen.getByRole("heading", { name: "Hola, Ana Torres" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
-    expect(screen.getByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
   });
 });
 
@@ -105,7 +111,7 @@ describe("Rutas y permisos", () => {
     renderApp("/login");
     await login();
     expect(
-        screen.getByRole("button", { name: "Abrir menú" }).querySelector("svg.hamburguesa")
+      screen.getByRole("button", { name: "Abrir menú" }).querySelector("svg.hamburguesa")
     ).toBeInTheDocument();
   });
 });
@@ -130,15 +136,15 @@ describe("Flujo del analista", () => {
     await userEvent.type(screen.getByLabelText("Correo"), "ignacio@demo.cl");
     await userEvent.type(screen.getByLabelText("Teléfono"), "+56 9 5555 9999");
     await userEvent.selectOptions(
-        screen.getByLabelText("Cargo al que postula"),
-        "Analista de Datos"
+      screen.getByLabelText("Cargo al que postula"),
+      "Analista de Datos"
     );
     await userEvent.selectOptions(screen.getByLabelText("Familia de cargo"), "Tecnología");
     await userEvent.click(screen.getByRole("button", { name: "Guardar candidato" }));
 
-    expect(screen.getByRole("status")).toHaveTextContent(/registrado/i);
+    expect(screen.getByRole("status")).toHaveTextContent(/registrado.*Modo demostración/i);
     await userEvent.click(
-        within(filaDe("Ignacio Prueba")).getByRole("link", { name: "Nueva solicitud" })
+      within(filaDe("Ignacio Prueba")).getByRole("link", { name: "Nueva solicitud" })
     );
 
     expect(screen.getByLabelText("Candidato")).toHaveDisplayValue("Ignacio Prueba");
@@ -157,7 +163,7 @@ describe("Flujo del analista", () => {
     await userEvent.click(screen.getByRole("button", { name: "Crear solicitud" }));
     expect(screen.getByText("La fecha no puede ser anterior a hoy.")).toBeInTheDocument();
     expect(
-        screen.getByRole("heading", { name: "Crear solicitud de evaluación" })
+      screen.getByRole("heading", { name: "Crear solicitud de evaluación" })
     ).toBeInTheDocument();
   });
 
@@ -195,7 +201,7 @@ describe("Flujo del analista", () => {
     await abrirMenu(filaDe("Martín Rojas"));
     await userEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
     await userEvent.click(
-        within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" })
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Eliminar" })
     );
 
     expect(screen.queryByText("Martín Rojas")).not.toBeInTheDocument();
@@ -225,7 +231,7 @@ describe("Flujo del evaluador", () => {
     await userEvent.click(screen.getByRole("link", { name: "Mis solicitudes" }));
     expect(within(filaDe("Valentina Soto")).getByText("Pendiente")).toBeInTheDocument();
     await userEvent.click(
-        within(filaDe("Valentina Soto")).getByRole("link", { name: "Registrar evaluación" })
+      within(filaDe("Valentina Soto")).getByRole("link", { name: "Registrar evaluación" })
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Guardar evaluación" }));

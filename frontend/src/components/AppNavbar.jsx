@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import logoAquaSelect from "../assets/logo-aquaselect-docs.png";
 import logoAquaSelectIcon from "../assets/logo-aquaselect-icon.png";
@@ -64,12 +64,12 @@ function DashboardNavbar({ usuario, onLogout, esAnalista, esEvaluador }) {
         <button
           type="button"
           className="dashboard-sidebar-overlay"
-          aria-label="Cerrar menú de navegación"
+          aria-label="Cerrar menÃº de navegaciÃ³n"
           onClick={cerrarMenu}
         />
       )}
 
-      <aside className={`dashboard-sidebar ${menuMovilAbierto ? "is-open" : ""}`} aria-label="Navegación principal">
+      <aside className={`dashboard-sidebar ${menuMovilAbierto ? "is-open" : ""}`} aria-label="NavegaciÃ³n principal">
         <div className="dashboard-sidebar-brand">
           <span className="dashboard-brand-symbol"><img src={logoAquaSelectIcon} alt="" /></span>
           <strong>AquaSelect</strong>
@@ -101,8 +101,8 @@ function DashboardNavbar({ usuario, onLogout, esAnalista, esEvaluador }) {
             type="button"
             className="dashboard-user-logout"
             onClick={onLogout}
-            aria-label="Cerrar sesión"
-            title="Cerrar sesión"
+            aria-label="Salir de la cuenta"
+            title="Salir de la cuenta"
           >
             <IconoPanel nombre="logout" size={17} />
           </button>
@@ -115,7 +115,7 @@ function DashboardNavbar({ usuario, onLogout, esAnalista, esEvaluador }) {
             type="button"
             className="dashboard-mobile-menu-button"
             onClick={() => setMenuMovilAbierto((abierto) => !abierto)}
-            aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"}
+            aria-label={menuMovilAbierto ? "Cerrar menÃº" : "Abrir menÃº"}
             aria-expanded={menuMovilAbierto}
           >
             <IconoPanel nombre={menuMovilAbierto ? "close" : "menu"} size={22} />
@@ -126,7 +126,7 @@ function DashboardNavbar({ usuario, onLogout, esAnalista, esEvaluador }) {
         </div>
         <button type="button" className="dashboard-logout-button" onClick={onLogout}>
           <IconoPanel nombre="logout" size={17} />
-          <span>Cerrar sesión</span>
+          <span>Cerrar sesiÃ³n</span>
         </button>
       </header>
     </>
@@ -176,7 +176,7 @@ function AppNavbar({ usuario, onLogout }) {
           aria-controls="menuPrincipal"
           aria-expanded={menuAbierto}
           onClick={() => setMenuAbierto(!menuAbierto)}
-          aria-label="Abrir menú"
+          aria-label="Abrir menÃº"
         >
           <svg
             className="hamburguesa"
@@ -240,7 +240,7 @@ function AppNavbar({ usuario, onLogout }) {
             </div>
 
             <button className="btn btn-outline-light btn-sm logout-button" onClick={onLogout}>
-              Cerrar sesión
+              Cerrar sesiÃ³n
             </button>
           </div>
         </div>
@@ -250,3 +250,5 @@ function AppNavbar({ usuario, onLogout }) {
 }
 
 export default AppNavbar;
+
+

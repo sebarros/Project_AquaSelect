@@ -4,7 +4,7 @@ import { listaVacanteATextarea, textareaAListaVacante } from "../utils/vacancies
 
 const vacanteVacia = {
   titulo: "", area: "", ubicacion: "", modalidad: "Híbrida", jornada: "Jornada completa",
-  tipoContrato: "Indefinido", salario: "", descripcion: "", responsabilidades: "", requisitos: "", beneficios: "", estado: "Borrador"
+  tipoContrato: "Indefinido", cupos: 1, salario: "", descripcion: "", responsabilidades: "", requisitos: "", beneficios: "", estado: "Borrador"
 };
 
 function VacanciesPage({ vacantes, onSave, onDelete }) {
@@ -37,9 +37,12 @@ function VacanciesPage({ vacantes, onSave, onDelete }) {
       ["descripción", form.descripcion], ["requisitos", form.requisitos]
     ].filter(([, valor]) => !String(valor).trim()).map(([nombre]) => nombre);
     if (faltantes.length) { setErrorForm(`Completa los campos obligatorios: ${faltantes.join(", ")}.`); return; }
+    const cupos = Number(form.cupos);
+    if (!Number.isInteger(cupos) || cupos < 1) { setErrorForm("Los cupos deben ser un número entero de 1 o más."); return; }
     setErrorForm("");
     onSave({
       ...form,
+      cupos,
       titulo: form.titulo.trim(),
       area: form.area.trim(),
       ubicacion: form.ubicacion.trim(),
@@ -62,6 +65,7 @@ function VacanciesPage({ vacantes, onSave, onDelete }) {
         <div className="col-md-3"><label className="form-label" htmlFor="vac-modalidad">Modalidad</label><select id="vac-modalidad" className="form-select" value={form.modalidad} onChange={(e) => cambiar("modalidad", e.target.value)}><option>Presencial</option><option>Híbrida</option><option>Remota</option></select></div>
         <div className="col-md-3"><label className="form-label" htmlFor="vac-jornada">Jornada</label><select id="vac-jornada" className="form-select" value={form.jornada} onChange={(e) => cambiar("jornada", e.target.value)}><option>Jornada completa</option><option>Media jornada</option><option>Por proyecto</option><option>Part-time</option></select></div>
         <div className="col-md-6"><label className="form-label" htmlFor="vac-contrato">Tipo de contrato</label><input id="vac-contrato" className="form-control" value={form.tipoContrato} onChange={(e) => cambiar("tipoContrato", e.target.value)} /></div>
+        <div className="col-md-3"><label className="form-label" htmlFor="vac-cupos">Cupos *</label><input id="vac-cupos" className="form-control" type="number" min="1" step="1" required value={form.cupos ?? 1} onChange={(e) => cambiar("cupos", e.target.value)} /></div>
         <div className="col-md-3"><label className="form-label" htmlFor="vac-salario">Renta / salario</label><input id="vac-salario" className="form-control" value={form.salario} onChange={(e) => cambiar("salario", e.target.value)} placeholder="A convenir" /></div>
         <div className="col-md-3"><label className="form-label" htmlFor="vac-estado">Estado</label><select id="vac-estado" className="form-select" value={form.estado} onChange={(e) => cambiar("estado", e.target.value)}><option>Borrador</option><option>Publicada</option><option>Cerrada</option></select></div>
         <div className="col-12"><label className="form-label" htmlFor="vac-descripcion">Descripción del cargo *</label><textarea id="vac-descripcion" className="form-control" rows="3" required value={form.descripcion} onChange={(e) => cambiar("descripcion", e.target.value)} /></div>
@@ -71,7 +75,7 @@ function VacanciesPage({ vacantes, onSave, onDelete }) {
       </div>{errorForm && <div className="alert alert-danger mt-3 mb-0" role="alert">{errorForm}</div>}<div className="action-buttons mt-4"><button className="btn btn-primary" type="submit">Guardar vacante</button><button className="btn btn-outline-secondary" type="button" onClick={() => setForm(null)}>Cancelar</button></div></form>
     </div>}
     <div className="content-card"><div className="vacancy-filters"><input className="form-control" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por cargo, área o ubicación" /><select className="form-select" value={filtro} onChange={(e) => setFiltro(e.target.value)}><option>Todas</option><option>Publicada</option><option>Borrador</option><option>Cerrada</option></select></div>
-      <div className="table-responsive"><table className="table table-hover align-middle mb-0"><thead><tr><th>Vacante</th><th>Ubicación</th><th>Modalidad</th><th>Estado</th><th>Postulaciones</th><th>Acciones</th></tr></thead><tbody>{lista.map((v) => <tr key={v.id}><td><strong>{v.titulo}</strong><small className="d-block text-secondary">{v.area}</small></td><td>{v.ubicacion}</td><td>{v.modalidad}</td><td><span className={`vacancy-status ${v.estado.toLowerCase()}`}>{v.estado}</span></td><td>{v.postulaciones || 0}</td><td><div className="vacancy-row-actions">{v.estado !== "Cerrada" && <button className="btn btn-sm btn-outline-secondary" onClick={() => onSave({ ...v, estado: v.estado === "Publicada" ? "Borrador" : "Publicada" })}>{v.estado === "Publicada" ? "Despublicar" : "Publicar"}</button>}<button className="btn btn-sm btn-outline-primary" onClick={() => { setErrorForm(""); editarVacante(v); }}>Editar</button><button className="btn btn-sm btn-outline-danger" onClick={() => setEliminar(v)}>Eliminar</button></div></td></tr>)}</tbody></table></div>
+      <div className="table-responsive"><table className="table table-hover align-middle mb-0"><thead><tr><th>Vacante</th><th>Ubicación</th><th>Modalidad</th><th>Cupos</th><th>Estado</th><th>Postulaciones</th><th>Acciones</th></tr></thead><tbody>{lista.map((v) => <tr key={v.id}><td><strong>{v.titulo}</strong><small className="d-block text-secondary">{v.area}</small></td><td>{v.ubicacion}</td><td>{v.modalidad}</td><td>{v.cupos ?? 1}</td><td><span className={`vacancy-status ${v.estado.toLowerCase()}`}>{v.estado}</span></td><td>{v.postulaciones || 0}</td><td><div className="vacancy-row-actions">{v.estado !== "Cerrada" && <button className="btn btn-sm btn-outline-secondary" onClick={() => onSave({ ...v, estado: v.estado === "Publicada" ? "Borrador" : "Publicada" })}>{v.estado === "Publicada" ? "Despublicar" : "Publicar"}</button>}<button className="btn btn-sm btn-outline-primary" onClick={() => { setErrorForm(""); editarVacante(v); }}>Editar</button><button className="btn btn-sm btn-outline-danger" onClick={() => setEliminar(v)}>Eliminar</button></div></td></tr>)}</tbody></table></div>
       {!lista.length && <div className="empty-state">No hay vacantes que coincidan con la búsqueda.</div>}
     </div>
     {eliminar && <div className="modal-confirmacion-overlay"><div className="modal-confirmacion"><h2>¿Eliminar vacante?</h2><p>Se eliminará la publicación <strong>{eliminar.titulo}</strong> del portal.</p><div className="modal-acciones"><button className="btn btn-outline-secondary" onClick={() => setEliminar(null)}>Cancelar</button><button className="btn btn-danger" onClick={() => { onDelete(eliminar.id); setEliminar(null); }}>Eliminar vacante</button></div></div></div>}

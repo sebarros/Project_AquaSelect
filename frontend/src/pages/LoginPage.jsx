@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Campo, { claseControl } from "../components/Campo";
+import { validarLogin, esValido } from "../utils/validators";
+import logoAquaSelect from "../../docs/img/logo-aquaselect.png";
 
-import logoAquaSelect from "../assets/logo-aquaselect-docs.png";
-
-function LoginPage({ onLogin }) {
+function LoginPage({ onLogin, aviso = null }) {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [errores, setErrores] = useState({});
-  const [cargando, setCargando] = useState(false);
+  const [errorServidor, setErrorServidor] = useState("");
+  const [enviando, setEnviando] = useState(false);
 
   function actualizarCredenciales(campo, valor) {
     if (campo === "correo") setCorreo(valor);
@@ -17,15 +18,17 @@ function LoginPage({ onLogin }) {
 
   async function ingresar(event) {
     event.preventDefault();
-    setErrores({});
-    if (!correo.trim() || !password) {
-      setErrores({ ...(correo.trim() ? {} : { correo: "Ingresa tu correo." }), ...(!password ? { password: "Ingresa tu contraseña." } : {}) });
-      return;
-    }
-    setCargando(true);
-    try { await onLogin(correo.trim(), password); }
-    catch (error) { setErrores({ password: error.message || "Correo o contraseña incorrectos." }); }
-    finally { setCargando(false); }
+    const erroresActuales = validarLogin({ correo, password });
+    setErrores(erroresActuales);
+    setErrorServidor("");
+    if (!esValido(erroresActuales)) return;
+    setEnviando(true);
+    const resultado = await onLogin(correo, password);
+    setEnviando(false);
+    if (resultado.ok) return;
+    // 401 = credenciales incorrectas; cualquier otro caso (sin conexión, servidor caído) se muestra aparte.
+    if (resultado.status === 401) setErrores({ password: "Correo o contraseña incorrectos." });
+    else setErrorServidor(resultado.error);
   }
 
   return (
@@ -49,6 +52,11 @@ function LoginPage({ onLogin }) {
             <h2>Iniciar sesión</h2>
             <p>Ingresa tu correo y contraseña para acceder al sistema.</p>
           </div>
+          {aviso && (
+            <div className="alert alert-warning" role="status">
+              {aviso.texto}
+            </div>
+          )}
           <form onSubmit={ingresar} noValidate>
             <Campo id="correo" label="Correo institucional" className="mb-3" error={errores.correo}>
               <input
@@ -71,7 +79,14 @@ function LoginPage({ onLogin }) {
                 onChange={(e) => actualizarCredenciales("password", e.target.value)}
               />
             </Campo>
-            <button className="btn btn-primary btn-lg w-100" disabled={cargando}>{cargando ? "Ingresando..." : "Ingresar al sistema"}</button>
+            {errorServidor && (
+              <div className="alert alert-danger" role="alert">
+                {errorServidor}
+              </div>
+            )}
+            <button className="btn btn-primary btn-lg w-100" disabled={enviando}>
+              {enviando ? "Ingresando..." : "Ingresar al sistema"}
+            </button>
             <div className="login-public-link">¿Buscas una oportunidad laboral? <Link to="/empleos">Visita nuestro portal de empleos</Link></div>
           </form>
         </section>

@@ -14,15 +14,34 @@ import PublicJobsPage from "./pages/PublicJobsPage";
 import PublicVacanciesPage from "./pages/PublicVacanciesPage";
 import PublicApplicationPage from "./pages/PublicApplicationPage";
 import VacanciesPage from "./pages/VacanciesPage";
+import { evaluadores, initialCandidates, initialRequests } from "./data/initialData";
 import { ANALISTA, EVALUADOR } from "./data/roles";
 import { calcularIndicadores, formatearId } from "./utils/filters";
-import { normalizarVacante, normalizarVacantes } from "./utils/vacancies";
-import { api, getToken, setToken } from "./utils/api";
+import { siguienteId } from "./utils/ids";
+import { hoyISO } from "./utils/dates";
+import { normalizarVacante } from "./utils/vacancies";
+import {
+  actualizarVacante,
+  crearVacante,
+  eliminarVacanteApi,
+  listarVacantes,
+  listarVacantesPublicas
+} from "./api/vacantes";
+import { cerrarSesionApi, iniciarSesionApi, obtenerUsuarioActual } from "./api/auth";
+import { configurarAlExpirar, sesion } from "./api/http";
 
-const SIMULACION = "";
+const SIMULACION = "(Modo demostración: los datos se guardan en este navegador.)";
 
 function SinPermiso() {
   return <Navigate to="/" replace />;
+}
+
+function CargandoVacantes() {
+  return (
+    <div className="container page-container" role="status">
+      Cargando vacantes...
+    </div>
+  );
 }
 
 function NoEncontrada() {
@@ -36,23 +55,20 @@ function NoEncontrada() {
   );
 }
 
-function Protegida({ usuario, aviso, onCerrarAviso, onLogout, cargando = false }) {
-  const { pathname } = useLocation();
-  if (cargando) return null;
+function Protegida({ usuario, aviso, onCerrarAviso, onLogout }) {
   if (!usuario) return <Navigate to="/login" replace />;
-  const esPanelPrincipal = pathname === "/";
   return (
-    <div className={`app-shell${esPanelPrincipal ? " dashboard-shell" : ""}`}>
+    <div className="app-shell">
       <AppNavbar usuario={usuario} onLogout={onLogout} />
       <Aviso aviso={aviso} onCerrar={onCerrarAviso} />
-      <main className={`page-content${esPanelPrincipal ? " dashboard-page-content" : ""}`}>
+      <main className="page-content">
         <Outlet />
       </main>
     </div>
   );
 }
 
-function CandidatoEditar({ candidatos, solicitudes, evaluadores, onSave }) {
+function CandidatoEditar({ candidatos, solicitudes, onSave }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const candidato = candidatos.find((c) => c.id === Number(id));
@@ -80,7 +96,7 @@ function CandidatoEditar({ candidatos, solicitudes, evaluadores, onSave }) {
   );
 }
 
-function SolicitudNueva({ candidatos, solicitudes, evaluadores, onSave }) {
+function SolicitudNueva({ candidatos, solicitudes, onSave }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const inicial = candidatos.find((c) => c.id === Number(params.get("candidato")));
@@ -96,7 +112,7 @@ function SolicitudNueva({ candidatos, solicitudes, evaluadores, onSave }) {
   );
 }
 
-function SolicitudEditar({ candidatos, solicitudes, evaluadores, onSave }) {
+function SolicitudEditar({ candidatos, solicitudes, onSave }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const solicitud = solicitudes.find((s) => s.id === Number(id));
@@ -122,7 +138,7 @@ function SolicitudEditar({ candidatos, solicitudes, evaluadores, onSave }) {
   );
 }
 
-function EvaluacionGuard({ solicitud, usuario, candidato, vacante, onSave }) {
+function EvaluacionGuard({ solicitud, usuario, candidato, onSave }) {
   const navigate = useNavigate();
   const [acceso] = useState(() => {
     if (!solicitud || solicitud.responsable !== usuario.nombre) return "denegado";
@@ -133,7 +149,6 @@ function EvaluacionGuard({ solicitud, usuario, candidato, vacante, onSave }) {
     <EvaluationPage
       solicitud={solicitud}
       candidato={candidato}
-      vacante={vacante}
       usuario={usuario}
       soloLectura={acceso === "lectura"}
       onSave={onSave}
@@ -201,20 +216,18 @@ function SolicitudConsulta({ solicitudes, candidatos }) {
   );
 }
 
-function SolicitudEvaluacion({ solicitudes, candidatos, vacantes, usuario, onSave }) {
+function SolicitudEvaluacion({ solicitudes, candidatos, usuario, onSave }) {
   const { id } = useParams();
   const solicitud = solicitudes.find((s) => s.id === Number(id));
   const candidato = solicitud
     ? candidatos.find((c) => c.id === solicitud.candidatoId) ||
       candidatos.find((c) => c.nombre === solicitud.candidato)
     : null;
-  const vacante = solicitud ? vacantes.find((v) => v.id === solicitud.vacanteId) : null;
   return (
     <EvaluacionGuard
       key={id}
       solicitud={solicitud}
       candidato={candidato}
-      vacante={vacante}
       usuario={usuario}
       onSave={onSave}
     />
@@ -240,60 +253,57 @@ function App() {
     }
   }, [location.key, location.pathname]);
   const [usuario, setUsuario] = useState(null);
-  const [authLoading, setAuthLoading] = useState(Boolean(getToken()));
-  const [candidatos, setCandidatos] = useState([]);
-  const [solicitudes, setSolicitudes] = useState([]);
+  // Si hay un token guardado (por ejemplo tras recargar), se valida con el servidor antes de decidir.
+  const [restaurando, setRestaurando] = useState(() => Boolean(sesion.obtener()));
+  const [candidatos, setCandidatos] = useState(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem("aquaselect_candidatos"));
+      return Array.isArray(data) ? data : initialCandidates;
+    } catch { return initialCandidates; }
+  });
+  const [solicitudes, setSolicitudes] = useState(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem("aquaselect_solicitudes"));
+      return Array.isArray(data) ? data : initialRequests;
+    } catch { return initialRequests; }
+  });
+  // Las ofertas ahora vienen del backend: el analista ve todas, el portal público solo las publicadas.
   const [vacantes, setVacantes] = useState([]);
-  const [evaluadores, setEvaluadores] = useState([]);
+  const [vacantesListas, setVacantesListas] = useState(false);
 
-  useEffect(() => {
-    api.publicVacancies().then((data) => setVacantes(normalizarVacantes(data))).catch((error) => console.error("No se pudieron cargar las vacantes públicas:", error));
-  }, []);
-  useEffect(() => {
-    if (!getToken()) { setAuthLoading(false); return; }
-    api.me().then(setUsuario).catch(() => setToken(null)).finally(() => setAuthLoading(false));
-  }, []);
-
-  
-useEffect(() => {
-  if (!usuario) return;
-
-  let activo = true;
-
-  const esAnalista = usuario.rol === ANALISTA;
-
-  Promise.all([
-    api.candidates(),
-    api.applications(),
-    esAnalista ? api.vacancies() : api.publicVacancies(),
-    esAnalista ? api.evaluators() : Promise.resolve([])
-  ])
-    .then(([cs, as, vs, es]) => {
-      if (!activo) return;
-
-      setCandidatos(cs);
-      setSolicitudes(as);
-      setVacantes(normalizarVacantes(vs));
-
-      if (es.length) {
-        setEvaluadores(es);
-      }
-    })
-    .catch((error) => {
-      console.error("No se pudieron cargar los datos del backend:", error);
-      setAviso({
-        tipo: "danger",
-        texto: `No fue posible cargar los datos: ${error.message}`
-      });
-    });
-
-  return () => {
-    activo = false;
-  };
-}, [usuario]);
-
-
+  useEffect(() => { localStorage.setItem("aquaselect_candidatos", JSON.stringify(candidatos)); }, [candidatos]);
+  useEffect(() => { localStorage.setItem("aquaselect_solicitudes", JSON.stringify(solicitudes)); }, [solicitudes]);
   const [aviso, setAviso] = useState(null);
+
+  useEffect(() => {
+    let activo = true;
+    const esAnalista = usuario?.rol === ANALISTA;
+    (esAnalista ? listarVacantes().catch(() => listarVacantesPublicas()) : listarVacantesPublicas())
+      .then((lista) => activo && setVacantes(lista))
+      .catch(() => activo && setVacantes([]))
+      .finally(() => activo && setVacantesListas(true));
+    return () => { activo = false; };
+  }, [usuario]);
+
+  useEffect(() => {
+    if (!sesion.obtener()) return undefined;
+    let activo = true;
+    obtenerUsuarioActual()
+      .then((actual) => activo && setUsuario(actual))
+      .catch(() => sesion.borrar())
+      .finally(() => activo && setRestaurando(false));
+    return () => { activo = false; };
+  }, []);
+
+  // Si el servidor responde 401 en cualquier llamada (token vencido o revocado), se cierra la sesión.
+  useEffect(() => {
+    configurarAlExpirar(() => {
+      setUsuario(null);
+      setAviso({ tipo: "warning", texto: "Tu sesión expiró. Inicia sesión nuevamente." });
+      navigate("/login", { replace: true });
+    });
+    return () => configurarAlExpirar(null);
+  }, [navigate]);
 
   useEffect(() => {
     if (!aviso) return undefined;
@@ -307,116 +317,230 @@ useEffect(() => {
   );
 
   async function iniciarSesion(correo, password) {
-    const result = await api.login(correo, password);
-    setToken(result.token);
-    setUsuario(result.usuario);
-    navigate("/", { replace: true });
+    try {
+      setUsuario(await iniciarSesionApi(correo, password));
+      navigate("/", { replace: true });
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, status: error.status, error: error.message };
+    }
   }
 
-  function cerrarSesion() {
-    setToken(null);
+  async function cerrarSesion() {
+    await cerrarSesionApi();
     setUsuario(null);
-    setCandidatos([]);
-    setSolicitudes([]);
-    setEvaluadores([]);
     setAviso(null);
     navigate("/login", { replace: true });
   }
 
-  async function guardarCandidato(datos) {
+  function guardarCandidato(datos) {
     const { evaluador, ...candidato } = datos;
-    try {
-      const guardado = candidato.id
-        ? await api.updateCandidate(candidato.id, candidato)
-        : await api.createCandidate(candidato);
-      setCandidatos((actuales) => candidato.id
-        ? actuales.map((c) => c.id === guardado.id ? guardado : c)
-        : [...actuales, guardado]);
-      if (candidato.id && evaluador) {
-        const asignaciones = solicitudes.filter((s) => s.candidatoId === candidato.id && s.estado !== "Finalizada");
-        await Promise.all(asignaciones.map((s) => api.updateApplication(s.id, { responsable: evaluador })));
-        setSolicitudes((actuales) => actuales.map((s) => asignaciones.some((a) => a.id === s.id) ? { ...s, responsable: evaluador } : s));
-      }
-      setAviso({ tipo: "success", texto: `Candidato "${guardado.nombre}" ${candidato.id ? "actualizado" : "registrado"}.${evaluador ? ` Evaluador asignado: ${evaluador}.` : ""}` });
-      navigate("/candidatos");
-    } catch (error) { setAviso({ tipo: "danger", texto: error.message }); }
-  }
+    if (candidato.id) {
+      setCandidatos((actuales) => actuales.map((c) => (c.id === candidato.id ? candidato : c)));
 
-  async function guardarSolicitud(datos) {
-    if (!datos.id && solicitudes.some((s) => s.candidatoId === Number(datos.candidatoId))) {
-      setAviso({ tipo: "warning", texto: "Este candidato ya tiene una solicitud registrada." });
-      return;
+      setSolicitudes((actuales) =>
+        actuales.map((s) => {
+          if (s.candidatoId !== candidato.id) return s;
+          const activa = s.estado !== "Finalizada";
+          return {
+            ...s,
+            candidato: candidato.nombre,
+            cargo: candidato.cargo,
+            familia: candidato.familia,
+            ...(evaluador && activa ? { responsable: evaluador } : {})
+          };
+        })
+      );
+      const extra = evaluador ? ` Evaluador asignado: ${evaluador}.` : "";
+      setAviso({
+        tipo: "success",
+        texto: `Candidato "${candidato.nombre}" actualizado.${extra} ${SIMULACION}`
+      });
+    } else {
+      setCandidatos((actuales) => [...actuales, { ...candidato, id: siguienteId(actuales) }]);
+      setAviso({
+        tipo: "success",
+        texto: `Candidato "${candidato.nombre}" registrado. ${SIMULACION}`
+      });
     }
-    try {
-      const guardado = datos.id
-        ? await api.updateApplication(datos.id, datos)
-        : await api.createApplication(datos);
-      setSolicitudes((actuales) => datos.id
-        ? actuales.map((s) => s.id === guardado.id ? guardado : s)
-        : [guardado, ...actuales]);
-      setAviso({ tipo: "success", texto: `Solicitud ${datos.id ? "actualizada" : "creada"} correctamente.` });
-      navigate("/solicitudes");
-    } catch (error) { setAviso({ tipo: "danger", texto: error.message }); }
+    navigate("/candidatos");
   }
 
-  async function eliminarSolicitud(id) {
-    try { await api.deleteApplication(id); setSolicitudes((actuales) => actuales.filter((s) => s.id !== id)); setAviso({ tipo: "success", texto: `Solicitud #${formatearId(id)} eliminada.` }); }
-    catch (error) { setAviso({ tipo: "danger", texto: error.message }); }
+  function guardarSolicitud(datos) {
+    if (!datos.id) {
+      const yaExiste = solicitudes.some((s) => s.candidatoId === Number(datos.candidatoId));
+      if (yaExiste) {
+        setAviso({
+          tipo: "warning",
+          texto:
+            "Este candidato ya tiene una solicitud registrada. No se puede crear otra solicitud para el mismo candidato."
+        });
+        return;
+      }
+    }
+    if (datos.id) {
+      setSolicitudes((actuales) =>
+        actuales.map((s) =>
+          s.id === datos.id
+            ? {
+                ...s,
+                cargo: datos.cargo,
+                familia: datos.familia,
+                fecha: datos.fecha,
+                responsable: datos.responsable,
+                observaciones: datos.observaciones
+              }
+            : s
+        )
+      );
+      setAviso({
+        tipo: "success",
+        texto: `Solicitud #${formatearId(datos.id)} actualizada. ${SIMULACION}`
+      });
+    } else {
+      const candidato = candidatos.find((c) => c.id === Number(datos.candidatoId));
+      if (!candidato) return;
+      const nueva = {
+        id: siguienteId(solicitudes),
+        candidatoId: candidato.id,
+        candidato: candidato.nombre,
+        cargo: datos.cargo,
+        familia: datos.familia || candidato.familia,
+        fecha: datos.fecha,
+        estado: "Pendiente",
+        responsable: datos.responsable,
+        observaciones: datos.observaciones
+      };
+      setSolicitudes((actuales) => [nueva, ...actuales]);
+      setAviso({
+        tipo: "success",
+        texto: `Solicitud creada para ${candidato.nombre} con estado Pendiente. ${SIMULACION}`
+      });
+    }
+    navigate("/solicitudes");
+  }
+
+  function eliminarSolicitud(id) {
+    setSolicitudes((actuales) => actuales.filter((s) => s.id !== id));
+    setAviso({ tipo: "success", texto: `Solicitud #${formatearId(id)} eliminada. ${SIMULACION}` });
   }
 
   async function guardarVacante(datos) {
-    const normalizada = normalizarVacante(datos);
+    // El modelo siempre mantiene responsabilidades, requisitos y beneficios como arreglos.
+    const vacante = normalizarVacante(datos);
     try {
-      const guardada = normalizada.id
-        ? await api.updateVacancy(normalizada.id, normalizada)
-        : await api.createVacancy(normalizada);
-      setVacantes((actuales) => normalizada.id
-        ? actuales.map((v) => v.id === guardada.id ? guardada : v)
-        : [guardada, ...actuales]);
-      setAviso({ tipo: "success", texto: `Vacante "${guardada.titulo}" guardada.` });
-    } catch (error) { setAviso({ tipo: "danger", texto: error.message }); }
+      if (vacante.id) {
+        const guardada = await actualizarVacante(vacante);
+        setVacantes((actuales) => actuales.map((v) => (v.id === guardada.id ? { ...v, ...guardada } : v)));
+        setAviso({ tipo: "success", texto: `Vacante "${guardada.titulo}" actualizada.` });
+      } else {
+        const creada = await crearVacante(vacante);
+        setVacantes((actuales) => [creada, ...actuales]);
+        setAviso({ tipo: "success", texto: `Vacante "${creada.titulo}" creada.` });
+      }
+    } catch (error) {
+      setAviso({ tipo: "danger", texto: `No se pudo guardar la vacante. ${error.message}` });
+    }
   }
 
   async function eliminarVacante(id) {
-    try { await api.deleteVacancy(id); setVacantes((actuales) => actuales.filter((v) => v.id !== id)); setAviso({ tipo: "success", texto: "Vacante eliminada del portal público." }); }
-    catch (error) { setAviso({ tipo: "danger", texto: error.message }); }
+    try {
+      await eliminarVacanteApi(id);
+      setVacantes((actuales) => actuales.filter((v) => v.id !== id));
+      setAviso({ tipo: "success", texto: "Vacante eliminada del portal público." });
+    } catch (error) {
+      setAviso({ tipo: "danger", texto: `No se pudo eliminar la vacante. ${error.message}` });
+    }
   }
 
   async function recibirPostulacion(datos, vacante) {
+    const candidatoExistente = candidatos.find((c) => c.correo?.toLowerCase() === datos.correo.toLowerCase());
+    const candidato = candidatoExistente || {
+      id: siguienteId(candidatos), nombre: datos.nombre, correo: datos.correo,
+      telefono: datos.telefono, rut: datos.rut, cargo: vacante.titulo, familia: vacante.area
+    };
+    const yaPostulo = solicitudes.some((s) => s.candidatoId === candidato.id && s.vacanteId === vacante.id);
+    if (yaPostulo) {
+      return { ok: false, error: "Ya recibimos una postulación con este correo para esta vacante." };
+    }
+
+    // El aviso se envía desde el backend para mantener la API key fuera del navegador.
     try {
-      await api.apply({
-        nombre: datos.nombre, correo: datos.correo, telefono: datos.telefono, rut: datos.rut,
-        cv: datos.cv.contentBase64, nombreArchivo: datos.cv.filename, vacanteId: vacante.id,
-        motivacion: datos.motivacion || ""
+      const respuesta = await fetch("/api/postular", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre: datos.nombre,
+          correo: datos.correo,
+          telefono: datos.telefono,
+          rut: datos.rut,
+          cv: datos.cv,
+          cargo: vacante.titulo,
+          familia: vacante.area,
+          ubicacion: vacante.ubicacion,
+          modalidad: vacante.modalidad,
+          motivacion: datos.motivacion || ""
+        })
       });
-      const publicadas = await api.publicVacancies();
-      setVacantes(normalizarVacantes(publicadas));
-      return { ok: true };
-    } catch (error) { return { ok: false, error: error.message }; }
+      const resultadoCorreo = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) {
+        return {
+          ok: false,
+          error: resultadoCorreo.error || "No se pudo enviar el aviso por correo. Inténtalo nuevamente."
+        };
+      }
+    } catch (error) {
+      console.error("No fue posible contactar al servidor de notificaciones:", error);
+      return {
+        ok: false,
+        error: "No pudimos conectar con el servicio de correo. Comprueba que el servidor de notificaciones esté iniciado e inténtalo nuevamente."
+      };
+    }
+
+    const responsable = evaluadores[0] || "Pendiente de asignación";
+    const solicitud = {
+      id: siguienteId(solicitudes), candidatoId: candidato.id, candidato: candidato.nombre,
+      vacanteId: vacante.id, cargo: vacante.titulo, familia: vacante.area, rut: datos.rut,
+      fecha: hoyISO(), estado: "Pendiente", responsable,
+      observaciones: `Postulación recibida desde el portal público para la vacante "${vacante.titulo}".${datos.motivacion ? ` Motivación: ${datos.motivacion}` : ""}`
+    };
+    if (!candidatoExistente) {
+      setCandidatos((actuales) => [candidato, ...actuales]);
+    } else if (datos.rut) {
+      setCandidatos((actuales) => actuales.map((c) => c.id === candidatoExistente.id ? { ...c, rut: datos.rut } : c));
+    }
+    setSolicitudes((actuales) => [solicitud, ...actuales]);
+    setVacantes((actuales) => actuales.map((v) => v.id === vacante.id ? { ...v, postulaciones: (v.postulaciones || 0) + 1 } : v));
+    return { ok: true };
   }
 
-  async function guardarEvaluacion(datos) {
-    try {
-      const guardada = await api.updateApplication(datos.id, datos);
-      setSolicitudes((actuales) => actuales.map((s) => (s.id === datos.id ? { ...s, ...guardada } : s)));
+  function guardarEvaluacion(datos) {
+    setSolicitudes((actuales) => actuales.map((s) => (s.id === datos.id ? { ...s, ...datos } : s)));
     setAviso({
       tipo: "success",
-      texto: `Evaluación registrada. Estado actualizado a "${datos.estado}".`
+      texto: `Evaluación registrada. Estado actualizado a "${datos.estado}". ${SIMULACION}`
     });
-      navigate("/mis-solicitudes");
-    } catch (error) { setAviso({ tipo: "danger", texto: error.message }); }
+    navigate("/mis-solicitudes");
   }
 
   const conRol = (roles, elemento) => (roles.includes(usuario?.rol) ? elemento : <SinPermiso />);
 
+  if (restaurando) {
+    return (
+      <div className="container page-container" role="status">
+        Verificando sesión...
+      </div>
+    );
+  }
+
   return (
     <Routes>
       <Route path="/empleos" element={<PublicJobsPage />} />
-      <Route path="/oportunidades" element={<PublicVacanciesPage vacantes={vacantes} />} />
-      <Route path="/postular/:id" element={<PublicApplicationPage vacantes={vacantes} onApply={recibirPostulacion} />} />
+      <Route path="/oportunidades" element={vacantesListas ? <PublicVacanciesPage vacantes={vacantes} /> : <CargandoVacantes />} />
+      <Route path="/postular/:id" element={vacantesListas ? <PublicApplicationPage vacantes={vacantes} onApply={recibirPostulacion} /> : <CargandoVacantes />} />
       <Route
         path="/login"
-        element={usuario ? <Navigate to="/" replace /> : <LoginPage onLogin={iniciarSesion} />}
+        element={usuario ? <Navigate to="/" replace /> : <LoginPage onLogin={iniciarSesion} aviso={aviso} />}
       />
       <Route
         element={
@@ -425,7 +549,6 @@ useEffect(() => {
             aviso={aviso}
             onCerrarAviso={() => setAviso(null)}
             onLogout={cerrarSesion}
-            cargando={authLoading}
           />
         }
       >
@@ -460,7 +583,6 @@ useEffect(() => {
             <CandidatoEditar
               candidatos={candidatos}
               solicitudes={solicitudes}
-              evaluadores={evaluadores}
               onSave={guardarCandidato}
             />
           )}
@@ -472,7 +594,6 @@ useEffect(() => {
             <RequestsPage
               solicitudes={solicitudes}
               usuario={usuario}
-              evaluadores={evaluadores}
               onEliminar={eliminarSolicitud}
             />
           )}
@@ -484,7 +605,6 @@ useEffect(() => {
             <SolicitudNueva
               candidatos={candidatos}
               solicitudes={solicitudes}
-              evaluadores={evaluadores}
               onSave={guardarSolicitud}
             />
           )}
@@ -496,7 +616,6 @@ useEffect(() => {
             <SolicitudEditar
               candidatos={candidatos}
               solicitudes={solicitudes}
-              evaluadores={evaluadores}
               onSave={guardarSolicitud}
             />
           )}
@@ -508,7 +627,6 @@ useEffect(() => {
             <SolicitudEvaluacion
               solicitudes={solicitudes}
               candidatos={candidatos}
-              vacantes={vacantes}
               usuario={usuario}
               onSave={guardarEvaluacion}
             />
@@ -525,7 +643,7 @@ useEffect(() => {
           path="mis-solicitudes"
           element={conRol(
             [EVALUADOR],
-            <RequestsPage solicitudes={solicitudes} usuario={usuario} evaluadores={evaluadores} soloAsignadas />
+            <RequestsPage solicitudes={solicitudes} usuario={usuario} soloAsignadas />
           )}
         />
         <Route
