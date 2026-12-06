@@ -1,22 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import RequestCvLink from "../components/RequestCvLink";
 import StatusBadge from "../components/StatusBadge";
 import { formatearId } from "../utils/filters";
 import { ANALISTA, EVALUADOR } from "../data/roles";
 
-function IconoIndicador({ tipo }) {
-  const formas = {
-    candidatos: <><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.2"/><path d="M16 14.5a4.5 4.5 0 0 1 4.5 4.5"/></>,
-    pendientes: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
-    proceso: <><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5h6M9 12l2 2 4-4"/></>,
-    finalizadas: <><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></>
-  };
-  return (
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {formas[tipo]}
-    </svg>
-  );
-}
+import DashboardStats from "../components/DashboardStats";
 
 function DashboardPage({ usuario, data, solicitudes }) {
   const esAnalista = usuario.rol === ANALISTA;
@@ -30,46 +19,7 @@ function DashboardPage({ usuario, data, solicitudes }) {
     if (filtroEstado === "Todas") return solicitudesVisibles;
     return solicitudesVisibles.filter((solicitud) => solicitud.estado === filtroEstado);
   }, [solicitudesVisibles, filtroEstado]);
-  const recientes = solicitudesFiltradas.slice(0, 5);
-
-  const indicadores = [
-    {
-      id: "candidatos",
-      titulo: "Candidatos",
-      valor: data.candidatos,
-      etiqueta: "Candidatos registrados",
-      nota: "Registrados en base activa",
-      icono: "candidatos",
-      tono: "blue"
-    },
-    {
-      id: "pendientes",
-      titulo: "Pendientes",
-      valor: data.pendientes,
-      etiqueta: "Requiere gestión",
-      nota: "Por asignar o iniciar test",
-      icono: "pendientes",
-      tono: "amber"
-    },
-    {
-      id: "proceso",
-      titulo: "En proceso",
-      valor: data.proceso,
-      etiqueta: "En evaluación",
-      nota: "Batería psicométrica activa",
-      icono: "proceso",
-      tono: "indigo"
-    },
-    {
-      id: "finalizadas",
-      titulo: "Finalizadas",
-      valor: data.finalizadas,
-      etiqueta: "Informes listos",
-      nota: "Evaluaciones concluidas",
-      icono: "finalizadas",
-      tono: "green"
-    }
-  ];
+  const recientes = [...solicitudesFiltradas].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 5);
 
   const filtros = [
     { label: "Todas", value: "Todas" },
@@ -94,23 +44,7 @@ function DashboardPage({ usuario, data, solicitudes }) {
         </div>
       </section>
 
-      <section className="dashboard-stats" aria-label="Indicadores principales">
-        {indicadores.map((indicador) => (
-          <article className={`dashboard-stat-card tone-${indicador.tono}`} key={indicador.id}>
-            <div className="dashboard-stat-top">
-              <span className="dashboard-stat-label">{indicador.titulo}</span>
-              <span className="dashboard-stat-icon"><IconoIndicador tipo={indicador.icono} /></span>
-            </div>
-            <div className="dashboard-stat-value-row">
-              <strong>{indicador.valor}</strong>
-              <span className="dashboard-stat-tag">{indicador.etiqueta}</span>
-            </div>
-            <div className="dashboard-stat-foot">
-              <span>{indicador.nota}</span>
-            </div>
-          </article>
-        ))}
-      </section>
+      <DashboardStats data={data} />
 
       <section className="dashboard-recent-card">
         <div className="dashboard-recent-heading">
@@ -139,14 +73,17 @@ function DashboardPage({ usuario, data, solicitudes }) {
         </div>
 
         <div className="dashboard-table-wrap">
-          <table className="dashboard-requests-table">
+          <table className="dashboard-requests-table dashboard-cv-table">
             <thead>
               <tr>
                 <th>Candidato</th>
+                <th>Correo</th>
                 <th>Cargo postulado</th>
+                <th>Familia</th>
                 <th>Responsable</th>
                 <th>Estado</th>
                 <th>Fecha</th>
+                <th>CV</th>
               </tr>
             </thead>
             <tbody>
@@ -156,11 +93,13 @@ function DashboardPage({ usuario, data, solicitudes }) {
                     <div className="dashboard-person-cell">
                       <span>
                         <strong>{solicitud.candidato}</strong>
-                        <small>Solicitud #{formatearId(solicitud.id)}</small>
+                        <small>{solicitud.candidatoId != null ? `Candidato #${formatearId(solicitud.candidatoId)}` : "—"}</small>
                       </span>
                     </div>
                   </td>
-                  <td data-label="Cargo postulado"><strong className="dashboard-job-name">{solicitud.cargo}</strong></td>
+                  <td data-label="Correo"><span className="table-email">{solicitud.correo || "—"}</span></td>
+                  <td data-label="Cargo postulado"><span className="dashboard-job-name">{solicitud.cargo}</span></td>
+                  <td data-label="Familia">{solicitud.familia || "—"}</td>
                   <td data-label="Responsable">
                     <div className="dashboard-owner-cell">
                       <span>{solicitud.responsable}</span>
@@ -168,6 +107,7 @@ function DashboardPage({ usuario, data, solicitudes }) {
                   </td>
                   <td data-label="Estado"><StatusBadge estado={solicitud.estado} /></td>
                   <td data-label="Fecha"><time dateTime={solicitud.fecha}>{solicitud.fecha}</time></td>
+                  <td data-label="CV"><RequestCvLink cvId={solicitud.cvId} /></td>
                 </tr>
               ))}
             </tbody>

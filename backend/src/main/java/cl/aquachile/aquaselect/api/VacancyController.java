@@ -1,12 +1,9 @@
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.domain.Vacancy;
 import cl.aquachile.aquaselect.repository.VacancyRepository;
-
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.*;
-
 import java.util.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -53,7 +50,7 @@ public class VacancyController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ANALISTA')")
+    @PreAuthorize("hasAnyRole('ANALISTA','JEFATURA')")
     public List<Map<String, Object>> all() {
         return repo.findAll().stream()
                 .map(this::map)

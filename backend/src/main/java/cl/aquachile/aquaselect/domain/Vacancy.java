@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.domain;
-
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -52,7 +51,7 @@ public class Vacancy {
     @Column(nullable = false)
     private Integer cupos = 1;
 
-    // Constructor público para creación desde controladores y uso por JPA.
+     
     public Vacancy() {
     }
 

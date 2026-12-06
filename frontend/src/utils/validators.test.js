@@ -86,7 +86,6 @@ describe("validarEvaluacion", () => {
   const base = {
     fechaEvaluacion: "2026-10-20",
     resultado: "Resultado general favorable",
-    evaluacion: "Sin observaciones",
     estado: "Finalizada"
   };
 
@@ -104,9 +103,9 @@ describe("validarEvaluacion", () => {
     expect(validarEvaluacion({ ...base, resultado: "ok" }, "2026-10-20").resultado).toMatch(
       /10 caracteres/
     );
-    expect(validarEvaluacion({ ...base, resultado: "" }, "2026-10-20").resultado).toMatch(
-      /obligatorio/i
-    );
+    for (const resultado of ["", "   ", null, undefined]) {
+      expect(esValido(validarEvaluacion({ ...base, resultado }, "2026-10-20"))).toBe(true);
+    }
   });
 });
 

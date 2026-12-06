@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.domain.AppUser;
 import cl.aquachile.aquaselect.domain.ApplicationRecord;
 import cl.aquachile.aquaselect.domain.Candidate;
@@ -15,11 +14,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -29,6 +26,8 @@ class CandidateControllerTest {
     @Mock CandidateRepository candidates;
     @Mock ApplicationRepository applications;
     @Mock UserRepository users;
+    @Mock cl.aquachile.aquaselect.repository.CvRepository cvs;
+    @Mock CvController cvController;
     @InjectMocks CandidateController controller;
 
     private Authentication auth(String email) {
@@ -78,15 +77,17 @@ class CandidateControllerTest {
     }
 
     @Test
-    void createsCandidateAndTrimsRequiredFields() {
+    void createsCandidateAndTrimsRequiredFields() throws Exception {
         Candidate saved = mock(Candidate.class);
         when(saved.getId()).thenReturn(11L);
         when(saved.getNombre()).thenReturn("Paula Nueva");
         when(saved.getCorreo()).thenReturn("paula@example.cl");
         when(candidates.save(any(Candidate.class))).thenReturn(saved);
-        Map<String, Object> result = controller.create(Map.of(
+        var file = new org.springframework.mock.web.MockMultipartFile("file", "cv.pdf", "application/pdf", new byte[]{1});
+        when(cvController.upload(11L, null, file)).thenReturn(Map.of("id", 1L, "name", "cv.pdf"));
+        Map<String, Object> result = controller.createWithCv(Map.of(
                 "nombre", "  Paula Nueva  ", "correo", " paula@example.cl ",
-                "telefono", "+56912345678", "rut", "12345678-5", "cargo", "Analista", "familia", "TI"));
+                "telefono", "+56912345678", "rut", "12345678-5", "cargo", "Analista", "familia", "TI"), file);
 
         assertEquals("Paula Nueva", result.get("nombre"));
         assertEquals("paula@example.cl", result.get("correo"));
@@ -96,7 +97,7 @@ class CandidateControllerTest {
     @Test
     void rejectsCandidateWithoutName() {
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> controller.create(Map.of("correo", "x@example.cl")));
+                () -> controller.createWithCv(Map.of("correo", "x@example.cl"), new org.springframework.mock.web.MockMultipartFile("file", new byte[]{1})));
         assertEquals(400, error.getStatusCode().value());
         verify(candidates, never()).save(any());
     }
@@ -129,9 +130,16 @@ class CandidateControllerTest {
     @Test
     void reqRejectsWhitespaceOnlyRequiredField() {
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> controller.create(Map.of("nombre", "   ", "correo", "x@example.cl")));
+                () -> controller.createWithCv(Map.of("nombre", "   ", "correo", "x@example.cl"), new org.springframework.mock.web.MockMultipartFile("file", new byte[]{1})));
         assertEquals(400, error.getStatusCode().value());
         assertTrue(error.getReason().contains("nombre"));
+    }
+
+    @Test
+    void rejectsCreationWithoutCv() {
+        assertEquals(400, assertThrows(ResponseStatusException.class,
+                () -> controller.create(Map.of("nombre", "Ana", "correo", "ana@example.cl"))).getStatusCode().value());
+        verify(candidates, never()).save(any());
     }
 
     @Test

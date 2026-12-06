@@ -77,7 +77,7 @@ describe("páginas de gestión", () => {
       />
     );
     expect(screen.getByRole("heading", { name: "Indicadores" })).toBeInTheDocument();
-    // 12 candidatos y 12 solicitudes registradas.
+     
     expect(screen.getAllByText("12")).toHaveLength(2);
     expect(screen.getByText("Distribución")).toBeInTheDocument();
   });
@@ -87,8 +87,7 @@ describe("páginas de gestión", () => {
     const solicitud = {
       ...initialRequests.find((s) => s.estado !== "Finalizada"),
       fechaEvaluacion: "",
-      resultado: "",
-      evaluacion: ""
+      resultado: ""
     };
     renderRouter(
       <EvaluationPage

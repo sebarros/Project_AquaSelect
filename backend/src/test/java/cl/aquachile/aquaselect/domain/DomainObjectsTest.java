@@ -1,11 +1,8 @@
 package cl.aquachile.aquaselect.domain;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
 import java.time.Instant;
 import java.time.LocalDate;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class DomainObjectsTest {
@@ -80,9 +77,7 @@ class DomainObjectsTest {
         record.setObservaciones("Obs");
         record.setFechaEvaluacion(date);
         record.setResultado("Favorable");
-        record.setEvaluacion("Evaluacion");
         record.setEntrevistaFecha("2026-11-20T10:00");
-        record.setEntrevista("Entrevista agendada");
 
         assertSame(candidate, record.getCandidate());
         assertSame(vacancy, record.getVacancy());
@@ -94,9 +89,7 @@ class DomainObjectsTest {
         assertEquals("Obs", record.getObservaciones());
         assertEquals(date, record.getFechaEvaluacion());
         assertEquals("Favorable", record.getResultado());
-        assertEquals("Evaluacion", record.getEvaluacion());
         assertEquals("2026-11-20T10:00", record.getEntrevistaFecha());
-        assertEquals("Entrevista agendada", record.getEntrevista());
     }
 
     @Test

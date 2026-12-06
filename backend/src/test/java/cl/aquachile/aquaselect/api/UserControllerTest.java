@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.domain.AppUser;
 import cl.aquachile.aquaselect.repository.UserRepository;
 import org.junit.jupiter.api.Test;

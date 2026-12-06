@@ -60,7 +60,7 @@ describe("api", () => {
       .mockResolvedValueOnce(new Response("pdf", { status: 200 }))
       .mockResolvedValueOnce(new Response(null, { status: 404 }));
 
-    // El Blob de Response (Node) no es el Blob global de jsdom, por eso se valida su contenido.
+     
     const blob = await api.downloadCv(1);
     expect(blob.size).toBe(3);
     expect(await blob.text()).toBe("pdf");

@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.domain.AppUser;
 import cl.aquachile.aquaselect.domain.Candidate;
 import cl.aquachile.aquaselect.domain.CvDocument;
@@ -18,9 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;

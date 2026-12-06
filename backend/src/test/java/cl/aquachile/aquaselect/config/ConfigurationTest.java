@@ -1,9 +1,7 @@
 package cl.aquachile.aquaselect.config;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConfigurationTest {

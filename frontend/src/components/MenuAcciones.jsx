@@ -74,6 +74,7 @@ function MenuAcciones({ etiqueta, acciones }) {
                 key={accion.label}
                 type="button"
                 role="menuitem"
+                data-icono={accion.icono}
                 className={`menu-acciones-item${accion.peligro ? " peligro" : ""}`}
                 onClick={() => {
                   setAbierto(false);

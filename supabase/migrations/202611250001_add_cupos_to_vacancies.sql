@@ -1,5 +1,5 @@
--- AquaSelect: incorpora cantidad de cupos por vacante.
--- Ejecutar una sola vez desde Supabase SQL Editor antes de usar la nueva versión.
+
+
 ALTER TABLE public.vacancies
     ADD COLUMN IF NOT EXISTS cupos INTEGER NOT NULL DEFAULT 1;
 

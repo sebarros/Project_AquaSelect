@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.domain;
-
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -39,13 +38,15 @@ public class ApplicationRecord {
     @Column(length = 5000)
     private String resultado;
 
-    @Column(length = 10000)
-    private String evaluacion;
-
+    @Column(name="pauta_path", length=500) private String pautaPath;
+    @Column(name="informe_path", length=500) private String informePath;
+    public String getPautaPath() { return pautaPath; }
+    public String getInformePath() { return informePath; }
+    public void setPautaPath(String v) { pautaPath=v; }
+    public void setInformePath(String v) { informePath=v; }
     private String entrevistaFecha;
-    private String entrevista;
 
-    // Constructor público para permitir la creación desde los controladores.
+     
     public ApplicationRecord() {
     }
 
@@ -60,9 +61,7 @@ public class ApplicationRecord {
     public String getObservaciones() { return observaciones; }
     public LocalDate getFechaEvaluacion() { return fechaEvaluacion; }
     public String getResultado() { return resultado; }
-    public String getEvaluacion() { return evaluacion; }
     public String getEntrevistaFecha() { return entrevistaFecha; }
-    public String getEntrevista() { return entrevista; }
 
     public void setCandidate(Candidate v) { candidate = v; }
     public void setVacancy(Vacancy v) { vacancy = v; }
@@ -74,7 +73,5 @@ public class ApplicationRecord {
     public void setObservaciones(String v) { observaciones = v; }
     public void setFechaEvaluacion(LocalDate v) { fechaEvaluacion = v; }
     public void setResultado(String v) { resultado = v; }
-    public void setEvaluacion(String v) { evaluacion = v; }
     public void setEntrevistaFecha(String v) { entrevistaFecha = v; }
-    public void setEntrevista(String v) { entrevista = v; }
 }

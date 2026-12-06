@@ -1,6 +1,5 @@
 
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.domain.ApplicationRecord;
 import cl.aquachile.aquaselect.domain.Candidate;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -19,11 +18,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -275,5 +272,25 @@ class PublicApplicationControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
         assertEquals("El archivo adjunto debe ser un PDF válido", error.getReason());
         verify(storage, never()).upload(any(), any(), any(), any());
+    }
+    @Test
+    void assignsEvaluatorWithFewestApplications() {
+        var carlos = new cl.aquachile.aquaselect.domain.AppUser("Carlos", "c@example.cl", "hash", "EVALUADOR");
+        var patricia = new cl.aquachile.aquaselect.domain.AppUser("Patricia", "p@example.cl", "hash", "EVALUADOR");
+        var inactive = new cl.aquachile.aquaselect.domain.AppUser("Inactivo", "i@example.cl", "hash", "EVALUADOR");
+        inactive.setActivo(false);
+        var records = new java.util.ArrayList<ApplicationRecord>();
+        for (int i = 0; i < 9; i++) {
+            var record = new ApplicationRecord();
+            record.setResponsable(i < 4 ? "Carlos" : "Patricia");
+            ReflectionTestUtils.setField(record, "id", (long) i + 1);
+            records.add(record);
+        }
+        assertEquals("Carlos", PublicApplicationController.selectEvaluator(List.of(patricia, inactive, carlos), records));
+        var next = new ApplicationRecord();
+        next.setResponsable("Carlos");
+        ReflectionTestUtils.setField(next, "id", 10L);
+        records.add(next);
+        assertEquals("Patricia", PublicApplicationController.selectEvaluator(List.of(carlos, patricia), records));
     }
 }

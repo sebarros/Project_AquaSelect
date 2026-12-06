@@ -36,10 +36,8 @@ export function validarEvaluacion(f, hoy = hoyISO(), fechaOriginal = "") {
   if (vacio(f.fechaEvaluacion)) e.fechaEvaluacion = "La fecha de evaluación es obligatoria.";
   else if (f.fechaEvaluacion < hoy && f.fechaEvaluacion !== fechaOriginal)
     e.fechaEvaluacion = MSG_FECHA_PASADA;
-  if (vacio(f.resultado)) e.resultado = "El resultado general es obligatorio.";
-  else if (f.resultado.trim().length < 10)
+  if (!vacio(f.resultado) && f.resultado.trim().length < 10)
     e.resultado = "Describe el resultado con al menos 10 caracteres.";
-  if (vacio(f.evaluacion)) e.evaluacion = "Las observaciones son obligatorias.";
   if (!f.estado) e.estado = "Selecciona un estado.";
   return e;
 }

@@ -3,6 +3,6 @@ import cl.aquachile.aquaselect.repository.UserRepository;import org.springframew
 @RestController @RequestMapping("/api/users")
 public class UserController{
  private final UserRepository users;public UserController(UserRepository u){users=u;}
- @GetMapping("/evaluators") @PreAuthorize("hasRole('ANALISTA')")
+ @GetMapping("/evaluators") @PreAuthorize("hasAnyRole('ANALISTA','JEFATURA')")
  public List<String> evaluators(){return users.findAll().stream().filter(u->u.isActivo()&&u.getRol().equals("EVALUADOR")).map(u->u.getNombre()).toList();}
 }

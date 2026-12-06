@@ -13,7 +13,7 @@ const renderApp = (ruta) =>
         </MemoryRouter>
     );
 
-// RUT con dígito verificador válido.
+ 
 const RUT_VALIDO = "12.345.678-5";
 
 const crearCv = () => new File(["%PDF-1.4 cv de prueba"], "cv.pdf", { type: "application/pdf" });
@@ -26,7 +26,7 @@ async function completar({ correo = "nuevo.postulante@correo.com" } = {}) {
   await userEvent.upload(document.getElementById("post-cv"), crearCv());
 }
 
-// La capa API se simula en src/test/setup.js para probar el flujo sin depender del backend.
+ 
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({}) })));
 });
@@ -87,7 +87,7 @@ describe("Postulación pública", () => {
     expect(screen.queryByText("No se pudo enviar la postulación. Inténtalo nuevamente.")).not.toBeInTheDocument();
 
     expect(screen.queryByRole("link", { name: "Acceso equipo" })).not.toBeInTheDocument();
-    // Hay dos accesos a las vacantes (menú y tarjeta de éxito): ambos llevan al mismo listado.
+     
     await userEvent.click(screen.getAllByRole("link", { name: /Volver a vacantes/ })[0]);
     await userEvent.click(screen.getByRole("link", { name: "Acceso interno" }));
     await userEvent.type(screen.getByLabelText("Correo institucional"), "ana.torres@gmail.cl");

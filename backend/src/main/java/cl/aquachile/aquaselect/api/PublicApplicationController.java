@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.domain.*;
 import cl.aquachile.aquaselect.repository.*;
 import cl.aquachile.aquaselect.service.EmailNotificationService;
@@ -8,7 +7,6 @@ import org.springframework.http.*;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.*;
 
 @RestController
@@ -70,7 +68,8 @@ public class PublicApplicationController {
         }
 
         Long candidateId = candidate.getId();
-        if (apps.findAll().stream().anyMatch(item ->
+        List<ApplicationRecord> existingApplications = apps.findAll();
+        if (existingApplications.stream().anyMatch(item ->
                 item.getCandidate() != null &&
                 item.getCandidate().getId() != null &&
                 item.getCandidate().getId().equals(candidateId) &&
@@ -86,9 +85,7 @@ public class PublicApplicationController {
         application.setVacancy(vacancy);
         application.setCargo(vacancy.getTitulo());
         application.setFamilia(vacancy.getArea());
-        application.setResponsable(users.findAll().stream()
-                .filter(user -> user.getRol().equals("EVALUADOR"))
-                .findFirst().map(AppUser::getNombre).orElse("Pendiente de asignación"));
+        application.setResponsable(selectEvaluator(users.findAll(), existingApplications));
         application.setObservaciones("Postulación desde el portal público. " +
                 Objects.toString(data.get("motivacion"), ""));
         application = apps.save(application);
@@ -124,5 +121,21 @@ public class PublicApplicationController {
         }
 
         return Map.of("ok", true, "applicationId", application.getId());
+    }
+    static String selectEvaluator(List<AppUser> users, List<ApplicationRecord> applications) {
+        Map<String, Long> counts = new HashMap<>();
+        Map<String, Long> latest = new HashMap<>();
+        for (ApplicationRecord application : applications) {
+            if (application.getResponsable() == null) continue;
+            String name = application.getResponsable().trim().toLowerCase(Locale.ROOT);
+            counts.merge(name, 1L, Long::sum);
+            if (application.getId() != null) latest.merge(name, application.getId(), Math::max);
+        }
+        return users.stream()
+                .filter(user -> "EVALUADOR".equals(user.getRol()) && user.isActivo())
+                .min(Comparator.comparingLong((AppUser user) -> counts.getOrDefault(user.getNombre().trim().toLowerCase(Locale.ROOT), 0L))
+                        .thenComparingLong(user -> latest.getOrDefault(user.getNombre().trim().toLowerCase(Locale.ROOT), 0L))
+                        .thenComparing(AppUser::getCorreo))
+                .map(AppUser::getNombre).orElse("Pendiente de asignación");
     }
 }

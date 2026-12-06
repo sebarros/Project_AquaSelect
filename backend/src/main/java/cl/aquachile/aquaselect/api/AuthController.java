@@ -1,19 +1,15 @@
 
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.repository.UserRepository;
 import cl.aquachile.aquaselect.security.JwtService;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.Map;
 
 @RestController
@@ -57,9 +53,7 @@ public class AuthController {
                         "id", u.getId(),
                         "nombre", u.getNombre(),
                         "correo", u.getCorreo(),
-                        "rol", u.getRol().equals("ANALISTA")
-                                ? "Analista de Reclutamiento"
-                                : "Profesional Evaluador"
+                        "rol", u.getRol().equals("JEFATURA") ? "JEFATURA" : u.getRol().equals("ANALISTA") ? "Analista de Reclutamiento" : "Profesional Evaluador"
                 )
         );
     }
@@ -77,9 +71,7 @@ public class AuthController {
                 "id", u.getId(),
                 "nombre", u.getNombre(),
                 "correo", u.getCorreo(),
-                "rol", u.getRol().equals("ANALISTA")
-                        ? "Analista de Reclutamiento"
-                        : "Profesional Evaluador"
+                "rol", u.getRol().equals("JEFATURA") ? "JEFATURA" : u.getRol().equals("ANALISTA") ? "Analista de Reclutamiento" : "Profesional Evaluador"
         );
     }
 }

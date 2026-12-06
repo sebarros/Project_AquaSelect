@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.domain.AppUser;
 import cl.aquachile.aquaselect.repository.UserRepository;
 import cl.aquachile.aquaselect.security.JwtService;
@@ -12,9 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.test.util.ReflectionTestUtils;
-
 import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 

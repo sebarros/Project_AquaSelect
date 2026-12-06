@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import logoAquaChile from "../assets/logo-aquachile.webp";
 import logoAquaSelect from "../assets/logo-aquaselect-docs.png";
 import { normalizarRut } from "../utils/rut";
 import { normalizarListaVacante } from "../utils/vacancies";
@@ -22,7 +23,7 @@ function validarArchivoCv(archivo) {
 }
 
 function lineasVacante(valor) {
-  // Acepta arreglos del nuevo modelo y textos antiguos mientras dure la transición.
+   
   return normalizarListaVacante(valor);
 }
 
@@ -188,8 +189,7 @@ function PublicApplicationPage({ vacantes, onApply }) {
     <header className={`public-nav public-application-nav${navbarDesplazado ? " is-scrolled" : ""}`}>
       <div className="public-nav-inner public-application-nav-inner">
         <Link to="/empleos" className="public-brand">
-          <img src={logoAquaSelect} alt="AquaSelect" />
-          <span><strong>AquaSelect</strong><small>Portal de empleos</small></span>
+            <img className="public-company-logo" src={logoAquaChile} alt="AquaChile" />
         </Link>
         <button
           type="button"

@@ -1,8 +1,5 @@
-/**
- * Devuelve el evaluador con menos solicitudes activas (no finalizadas).
- * En caso de empate gana el primero de la lista, de modo que el reparto es
- * estable y predecible. Si no hay evaluadores devuelve null.
- */
+
+
 export function asignarEvaluador(evaluadores, solicitudes) {
   if (!evaluadores?.length) return null;
   const carga = new Map(evaluadores.map((nombre) => [nombre, 0]));

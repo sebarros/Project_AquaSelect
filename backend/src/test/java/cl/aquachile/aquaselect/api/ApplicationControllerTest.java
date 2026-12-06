@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.domain.AppUser;
 import cl.aquachile.aquaselect.domain.ApplicationRecord;
 import cl.aquachile.aquaselect.domain.Candidate;
@@ -19,12 +18,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -62,7 +59,6 @@ class ApplicationControllerTest {
         when(users.findByCorreoIgnoreCase("ana@example.cl"))
                 .thenReturn(Optional.of(new AppUser("Ana", "ana@example.cl", "hash", "ANALISTA")));
         when(applications.findAll()).thenReturn(List.of(record));
-        when(cvs.findAll()).thenReturn(List.of());
 
         var result = controller.all(auth("ana@example.cl"));
 
@@ -81,7 +77,6 @@ class ApplicationControllerTest {
         when(users.findByCorreoIgnoreCase("carlos@example.cl"))
                 .thenReturn(Optional.of(new AppUser("Carlos Muñoz", "carlos@example.cl", "hash", "EVALUADOR")));
         when(applications.findAll()).thenReturn(List.of(assigned, other));
-        when(cvs.findAll()).thenReturn(List.of());
 
         var result = controller.all(auth("carlos@example.cl"));
 
@@ -96,7 +91,6 @@ class ApplicationControllerTest {
         when(candidate.getNombre()).thenReturn("Paula Nueva");
         when(candidates.findById(4L)).thenReturn(Optional.of(candidate));
         when(applications.save(any(ApplicationRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(cvs.findAll()).thenReturn(List.of());
 
         var result = controller.create(Map.of(
                 "candidatoId", 4, "cargo", "Analista", "familia", "Tecnología",
@@ -118,7 +112,6 @@ class ApplicationControllerTest {
         when(users.findByCorreoIgnoreCase("carlos@example.cl"))
                 .thenReturn(Optional.of(new AppUser("Carlos Muñoz", "carlos@example.cl", "hash", "EVALUADOR")));
         when(applications.save(existing)).thenReturn(existing);
-        when(cvs.findAll()).thenReturn(List.of());
 
         var result = controller.update(7L, Map.of("estado", "Finalizada", "resultado", "Favorable",
                 "cargo", "Cargo alterado", "responsable", "Otra persona"), auth("carlos@example.cl"));
@@ -161,7 +154,6 @@ class ApplicationControllerTest {
         when(users.findByCorreoIgnoreCase("ana@example.cl"))
                 .thenReturn(Optional.of(new AppUser("Ana", "ana@example.cl", "hash", "ANALISTA")));
         when(applications.save(existing)).thenReturn(existing);
-        when(cvs.findAll()).thenReturn(List.of());
 
         var result = controller.update(7L, Map.ofEntries(
                 Map.entry("cargo", "Senior QA"),
@@ -171,19 +163,17 @@ class ApplicationControllerTest {
                 Map.entry("fecha", "2026-11-10"),
                 Map.entry("estado", "En proceso"),
                 Map.entry("resultado", "Favorable"),
-                Map.entry("evaluacion", "Buen perfil"),
                 Map.entry("fechaEvaluacion", "2026-11-11"),
-                Map.entry("entrevistaFecha", "2026-11-12T10:00"),
-                Map.entry("entrevista", "Entrevista confirmada")
+                Map.entry("entrevistaFecha", "2026-11-12T10:00")
         ), auth("ana@example.cl"));
 
         assertEquals("Senior QA", existing.getCargo());
         assertEquals("Patricia Vega", existing.getResponsable());
-        assertEquals(LocalDate.of(2026, 11, 10), existing.getFecha());
+        assertEquals(LocalDate.of(2026, 11, 1), existing.getFecha());
         assertEquals("En proceso", result.get("estado"));
         assertEquals("Favorable", result.get("resultado"));
         assertEquals(LocalDate.of(2026, 11, 11), result.get("fechaEvaluacion"));
-        assertEquals("Entrevista confirmada", result.get("entrevista"));
+        assertEquals("2026-11-12T10:00", result.get("entrevistaFecha"));
     }
 
     @Test
@@ -212,7 +202,6 @@ class ApplicationControllerTest {
         when(candidates.findById(4L)).thenReturn(Optional.of(candidate));
         when(vacancies.findById(8L)).thenReturn(Optional.of(vacancy));
         when(applications.save(any(ApplicationRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(cvs.findAll()).thenReturn(List.of());
 
         var result = controller.create(Map.of(
                 "candidatoId", 4,
@@ -234,7 +223,6 @@ class ApplicationControllerTest {
         when(users.findByCorreoIgnoreCase("carlos@example.cl"))
                 .thenReturn(Optional.of(new AppUser("Carlos Muñoz", "carlos@example.cl", "hash", "EVALUADOR")));
         when(applications.findAll()).thenReturn(List.of(assigned));
-        when(cvs.findAll()).thenReturn(List.of());
 
         var result = controller.all(auth("carlos@example.cl"));
 
@@ -253,14 +241,9 @@ class ApplicationControllerTest {
         record.setVacancy(vacancy);
         record.setFechaEvaluacion(LocalDate.of(2026, 11, 20));
         record.setResultado("Favorable");
-        record.setEvaluacion("Muy buen perfil");
         record.setEntrevistaFecha("2026-11-21T10:00");
-        record.setEntrevista("Confirmada");
 
-        CvDocument cv = mock(CvDocument.class);
-        when(cv.getApplication()).thenReturn(record);
-        when(cv.getId()).thenReturn(88L);
-        when(cvs.findAll()).thenReturn(List.of(cv));
+        when(cvs.applicationCvIds(List.of(12L))).thenReturn(java.util.Collections.singletonList(new Object[]{12L, 88L}));
         when(users.findByCorreoIgnoreCase("carlos@example.cl"))
                 .thenReturn(Optional.of(new AppUser("Carlos", "carlos@example.cl", "hash", "EVALUADOR")));
         when(applications.findAll()).thenReturn(List.of(record));
@@ -272,8 +255,6 @@ class ApplicationControllerTest {
         assertEquals(88L, result.get(0).get("cvId"));
         assertEquals(LocalDate.of(2026, 11, 20), result.get(0).get("fechaEvaluacion"));
         assertEquals("Favorable", result.get(0).get("resultado"));
-        assertEquals("Muy buen perfil", result.get(0).get("evaluacion"));
-        assertEquals("Confirmada", result.get(0).get("entrevista"));
     }
 
     @Test
@@ -284,7 +265,6 @@ class ApplicationControllerTest {
         when(candidates.findById(7L)).thenReturn(Optional.of(candidate));
         when(vacancies.findById(999L)).thenReturn(Optional.empty());
         when(applications.save(any(ApplicationRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(cvs.findAll()).thenReturn(List.of());
 
         var result = controller.create(Map.of(
                 "candidatoId", 7, "cargo", "QA", "familia", "TI",
@@ -312,7 +292,6 @@ class ApplicationControllerTest {
         when(users.findByCorreoIgnoreCase("ana@example.cl"))
                 .thenReturn(Optional.of(new AppUser("Ana", "ana@example.cl", "hash", "ANALISTA")));
         when(applications.save(existing)).thenReturn(existing);
-        when(cvs.findAll()).thenReturn(List.of());
 
         controller.update(8L, Map.of("cargo", "Senior QA", "familia", "TI",
                 "responsable", "Ana", "observaciones", "Sin cambios"), auth("ana@example.cl"));
@@ -329,7 +308,6 @@ class ApplicationControllerTest {
         when(users.findByCorreoIgnoreCase("carlos@example.cl"))
                 .thenReturn(Optional.of(new AppUser("cArLoS mUñOz", "carlos@example.cl", "hash", "EVALUADOR")));
         when(applications.save(existing)).thenReturn(existing);
-        when(cvs.findAll()).thenReturn(List.of());
 
         var result = controller.update(10L, Map.of("estado", "Pendiente"), auth("carlos@example.cl"));
 

@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.config;
-
 import cl.aquachile.aquaselect.domain.AppUser;
 import cl.aquachile.aquaselect.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;

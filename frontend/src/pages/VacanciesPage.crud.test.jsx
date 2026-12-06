@@ -135,7 +135,7 @@ describe("VacanciesPage: crear y editar", () => {
       requisitos: ["SQL", "Python"],
       beneficios: ["Bono anual"]
     }));
-    // Tras guardar, el editor se cierra.
+     
     expect(screen.queryByRole("heading", { name: "Crear vacante" })).not.toBeInTheDocument();
   });
 

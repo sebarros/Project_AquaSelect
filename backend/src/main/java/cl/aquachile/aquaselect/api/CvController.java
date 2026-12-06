@@ -1,10 +1,8 @@
 
 package cl.aquachile.aquaselect.api;
-
 import cl.aquachile.aquaselect.domain.*;
 import cl.aquachile.aquaselect.repository.*;
 import cl.aquachile.aquaselect.service.SupabaseStorageService;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,7 +10,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.Map;
 
 @RestController
@@ -25,7 +22,7 @@ public class CvController {
     private final UserRepository users;
     private final SupabaseStorageService storage;
 
-    // Constructor utilizado por Spring Boot
+     
     @Autowired
     public CvController(
             CvRepository cvs,
@@ -41,7 +38,7 @@ public class CvController {
         this.storage = storage;
     }
 
-    // Subir CV
+     
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ANALISTA')")
     public Map<String, Object> upload(
@@ -50,7 +47,7 @@ public class CvController {
             @RequestPart("file") MultipartFile file
     ) throws Exception {
 
-        // Validar archivo
+         
         if (file.isEmpty() || file.getSize() > 5 * 1024 * 1024) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -67,7 +64,7 @@ public class CvController {
             );
         }
 
-        // Buscar postulante
+         
         Candidate candidate = candidates.findById(candidateId)
                 .orElseThrow(() ->
                         new ResponseStatusException(
@@ -76,7 +73,7 @@ public class CvController {
                         )
                 );
 
-        // Buscar postulación si se proporciona su ID
+         
         ApplicationRecord application = applicationId == null
                 ? null
                 : apps.findById(applicationId)
@@ -87,7 +84,7 @@ public class CvController {
                                 )
                         );
 
-        // Verificar que la postulación corresponda al postulante
+         
         if (application != null
                 && !application.getCandidate().getId()
                         .equals(candidate.getId())) {
@@ -98,7 +95,7 @@ public class CvController {
             );
         }
 
-        // Subir archivo a Supabase Storage
+         
         String objectPath = storage.upload(
                 candidate.getId(),
                 candidate.getNombre(),
@@ -106,7 +103,7 @@ public class CvController {
                 content
         );
 
-        // Guardar información del CV en la base de datos
+         
         CvDocument doc = cvs.save(
                 new CvDocument(
                         application,
@@ -129,14 +126,14 @@ public class CvController {
         );
     }
 
-    // Descargar CV
+     
     @GetMapping("/{id}")
     public ResponseEntity<byte[]> download(
             @PathVariable Long id,
             Authentication auth
     ) {
 
-        // Buscar documento
+         
         CvDocument doc = cvs.findById(id)
                 .orElseThrow(() ->
                         new ResponseStatusException(
@@ -145,7 +142,7 @@ public class CvController {
                         )
                 );
 
-        // Buscar usuario autenticado
+         
         var user = users.findByCorreoIgnoreCase(auth.getName())
                 .orElseThrow(() ->
                         new ResponseStatusException(
@@ -154,16 +151,16 @@ public class CvController {
                         )
                 );
 
-        // Validar permisos
+         
         if (!user.getRol().equals("ANALISTA")
-                && !user.getRol().equals("EVALUADOR")) {
+                && !user.getRol().equals("EVALUADOR") && !user.getRol().equals("JEFATURA")) {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN
             );
         }
 
-        // El evaluador solo puede consultar sus postulaciones asignadas
+         
         if (user.getRol().equals("EVALUADOR")
                 && (doc.getApplication() == null
                 || !user.getNombre().equalsIgnoreCase(
@@ -176,7 +173,7 @@ public class CvController {
             );
         }
 
-        // Descargar archivo desde Supabase Storage
+         
         byte[] bytes = storage.download(doc.getStorageKey());
 
         return ResponseEntity.ok()
@@ -191,7 +188,7 @@ public class CvController {
                 .body(bytes);
     }
 
-    // Verificar formato PDF
+     
     private boolean esPdf(byte[] content) {
         return content != null
                 && content.length >= 5

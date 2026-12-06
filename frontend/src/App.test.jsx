@@ -27,7 +27,7 @@ async function login(correo = "ana.torres@gmail.cl", password = "1234") {
 }
 
 const filaDe = (texto) => screen.getByText(texto).closest("tr");
-// El texto puede aparecer primero en el aviso de estado; se espera a que exista la fila de la tabla.
+ 
 const filaEsperada = (texto) =>
   waitFor(() => {
     const fila = screen.getAllByText(texto).map((el) => el.closest("tr")).find(Boolean);
@@ -132,7 +132,7 @@ describe("Flujo del analista", () => {
     await login();
 
     await userEvent.click(await screen.findByRole("link", { name: "Candidatos" }));
-    await userEvent.click(screen.getByRole("link", { name: "+ Registrar candidato" }));
+    await userEvent.click(screen.getByRole("button", { name: "+ Crear candidato" }));
     await userEvent.type(screen.getByLabelText("Nombre completo"), "Ignacio Prueba");
     await userEvent.type(screen.getByLabelText("Correo"), "ignacio@demo.cl");
     await userEvent.type(screen.getByLabelText("Teléfono"), "+56 9 5555 9999");
@@ -145,7 +145,7 @@ describe("Flujo del analista", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent(/registrado/i);
     await userEvent.click(
-        within(await filaEsperada("Ignacio Prueba")).getByRole("link", { name: "Nueva solicitud" })
+        within(await filaEsperada("Ignacio Prueba")).getByRole("button", { name: "Nueva solicitud" })
     );
 
     expect(screen.getByLabelText("Candidato")).toHaveDisplayValue("Ignacio Prueba");
@@ -158,7 +158,8 @@ describe("Flujo del analista", () => {
   it("no permite crear una solicitud con fecha anterior a hoy", async () => {
     renderApp("/login");
     await login();
-    act(() => ir("/solicitudes/nueva"));
+    await userEvent.click(await screen.findByRole("link", { name: "Candidatos" }));
+    await userEvent.click((await screen.findAllByRole("button", { name: "Nueva solicitud" }))[0]);
     const ayer = hoyISO(new Date(Date.now() - 24 * 60 * 60 * 1000));
     fireEvent.change(screen.getByLabelText("Fecha de solicitud"), { target: { value: ayer } });
     await userEvent.click(screen.getByRole("button", { name: "Crear solicitud" }));
@@ -238,7 +239,7 @@ describe("Flujo del evaluador", () => {
     await screen.findByText("Valentina Soto");
     expect(within(filaDe("Valentina Soto")).getByText("Pendiente")).toBeInTheDocument();
     await userEvent.click(
-        within(filaDe("Valentina Soto")).getByRole("link", { name: "Registrar evaluación" })
+        within(filaDe("Valentina Soto")).getByRole("link", { name: "Evaluar" })
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Guardar evaluación" }));

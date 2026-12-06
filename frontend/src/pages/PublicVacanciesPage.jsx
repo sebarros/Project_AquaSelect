@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import logoAquaChile from "../assets/logo-aquachile.webp";
 import logoAquaSelect from "../assets/logo-aquaselect-docs.png";
 import { FAMILIAS_CARGO } from "../data/cargos";
 
@@ -136,8 +137,7 @@ function PublicVacanciesPage({ vacantes }) {
       <header className={`public-nav${navbarDesplazado ? " is-scrolled" : ""}`}>
         <div className="public-nav-inner">
           <Link to="/empleos" className="public-brand">
-            <img src={logoAquaSelect} alt="AquaSelect" />
-            <span><strong>AquaSelect</strong><small>Portal de empleos</small></span>
+            <img className="public-company-logo" src={logoAquaChile} alt="AquaChile" />
           </Link>
           <button
             type="button"

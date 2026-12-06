@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// La capa API se simula globalmente en src/test/setup.js; aquí se prueba la implementación real.
+ 
 vi.unmock("./api");
 import { api, getToken, setToken } from "./api";
 

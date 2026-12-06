@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+.login-page.login-photo { min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:28px 20px; overflow:visible; font-family:Inter,sans-serif; background:linear-gradient(180deg,rgba(5,50,98,.76) 0%,rgba(5,50,98,.42) 48%,transparent 80%),url('../assets/login-background.webp') center/cover no-repeat; }
+.login-photo *, .login-photo *::before,.login-photo *::after { box-sizing:border-box; }
+.login-photo .login-wrapper { width:100%; max-width:1280px; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:32px; }
+.login-photo .login-intro { display:block; width:100%; max-width:540px; padding:0; text-align:left; color:white; text-shadow:0 2px 12px rgba(4,24,48,.55); }
+.login-photo .login-intro .eyebrow { display:flex; align-items:center; gap:10px; margin:0 0 20px; color:#bae6fd; font-size:11px; font-weight:600; letter-spacing:.22em; }
+.login-photo .login-intro .eyebrow::before { content:''; width:8px; height:8px; border-radius:50%; background:#38bdf8; box-shadow:0 0 8px #38bdf8cc; flex:none; }
+.login-photo .login-intro .eyebrow::after { content:''; width:40px; height:1px; background:#ffffff59; }
+.login-photo-brand { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+.login-photo-brand img { width:56px; height:auto; object-fit:contain; }
+.login-photo-brand strong { display:block; font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; line-height:1; letter-spacing:.02em; font-weight:800; color:white; }
+.login-photo-brand strong span { font-weight:400; color:#bae6fd; }
+.login-photo-brand small { display:block; font-size:10px; font-weight:600; letter-spacing:.26em; color:#e0f2fe; margin-top:6px; }
+.login-photo .login-intro h1 { font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:700; line-height:1.1; letter-spacing:-.025em; color:white; margin:0; }
+.login-photo .login-intro > p:not(.eyebrow) { font-size:14px; line-height:1.625; color:#e0f2fe; margin:14px 0 0; max-width:512px; }
+.login-photo-topics { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; border-top:1px solid #ffffff40; margin-top:24px; padding-top:20px; font-size:12px; font-weight:500; }
+.login-photo-topics span { color:#38bdf8; font-weight:700; }
+.login-photo .login-card { width:100%; max-width:460px; min-width:0; flex-shrink:0; padding:32px 24px; background:white; border:1px solid #ffffffe6; border-radius:20px; box-shadow:0 24px 60px -12px #05326247,0 10px 26px -8px #05326229; }
+.login-photo .login-card-header { text-align:center; margin:0 0 28px; }
+.login-photo .login-card-header h2 { font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:700; line-height:1.2; letter-spacing:-.025em; color:#072b52; margin:0; }
+.login-photo .login-card-header p:not(.eyebrow) { color:#4a607a; font-size:14px; margin:8px 0 0; }
+.login-photo .login-card-header::after { content:''; display:block; width:56px; height:3px; background:#139ce6; border-radius:99px; margin:16px auto 0; }
+.login-photo .login-card form { display:flex; flex-direction:column; gap:16px; }
+.login-photo-field { position:relative; }
+.login-photo-field .form-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.login-photo-field::before { content:''; position:absolute; top:15px; left:16px; width:20px; height:20px; pointer-events:none; background:#64748b; mask:var(--field-icon) center/contain no-repeat; z-index:1; }
+.login-photo-email { --field-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m2 6 10 7 10-7'/%3E%3C/svg%3E"); }
+.login-photo-password { --field-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='4' y='10' width='16' height='12' rx='2'/%3E%3Cpath d='M8 10V6a4 4 0 0 1 8 0v4M12 14v4'/%3E%3C/svg%3E"); }
+.login-photo .login-photo-field .form-control { width:100%; min-height:50px; padding:14px 40px 14px 48px; border:1px solid #d5e0ec; border-radius:10px; background-color:white; color:#053262; font:400 14px/20px Inter,sans-serif; }
+.login-photo .login-photo-field .form-control::placeholder { color:#94a3b8; opacity:1; }
+.login-photo .login-photo-field .form-control:focus { border-color:#1683c6; box-shadow:0 0 0 4px #1683c626; }
+.login-photo .login-photo-field .form-control.is-invalid { border-color:#e11d48; }
+.login-photo .login-card form > .btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:50px; padding:14px 24px; border:0; border-radius:10px; background:#063567; color:white; font:600 14px/20px Inter,sans-serif; box-shadow:0 4px 6px -1px #06356740; margin-top:4px; }
+.login-photo .login-card form > .btn:hover:not(:disabled) { background:#0b4785; }
+.login-photo .login-card form > .btn:focus-visible { outline:4px solid #139ce659; }
+.login-photo .login-card form > .btn:disabled { opacity:.75; cursor:not-allowed; }
+.login-photo-footer { margin-top:28px; padding-top:20px; text-align:center; color:#5c738a; font-size:12px; }
+.login-photo-divider { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.login-photo-divider::before,.login-photo-divider::after { content:''; flex:1; height:1px; background:#e2e8f0; }
+.login-photo-footer p { margin:0; }
+.login-photo .login-public-link { margin-top:16px; color:#4a607a; font-size:12px; }
+.login-photo .login-public-link a { color:#1668a8; overflow-wrap:anywhere; }
+@media(min-width:640px) { .login-page.login-photo { padding:40px 32px; } .login-photo .login-card { padding:44px 40px; } .login-photo .login-intro h1,.login-photo-brand strong { font-size:30px; } .login-photo-brand img { width:64px; } .login-photo .login-intro > p:not(.eyebrow) { font-size:16px; margin-top:16px; } .login-photo .login-card-header h2 { font-size:32px; } .login-photo .login-card-header p:not(.eyebrow),.login-photo .login-photo-field .form-control,.login-photo .login-card form > .btn { font-size:15px; } .login-photo .login-card form { gap:20px; } .login-photo-footer,.login-photo-topics { font-size:13px; } }
+@media(min-width:1024px) { .login-page.login-photo { padding:32px 0; background-image:linear-gradient(90deg,rgba(5,50,98,.74) 0%,rgba(5,50,98,.45) 34%,rgba(5,50,98,.12) 55%,transparent 75%),url('../assets/login-background.webp'); } .login-photo .login-wrapper { flex-direction:row; gap:48px; padding:0 56px; } .login-photo .login-intro { width:50%; min-width:0; } .login-photo .login-intro h1 { font-size:36px; } }
+@media(max-width:639px) { .login-photo .login-intro { max-width:460px; } }
+
+
+.login-photo-options { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; padding-top:2px; font-size:13px; line-height:20px; }
+.login-photo-remember { display:inline-flex; align-items:center; gap:8px; margin:0; color:#4a607a; }
+.login-photo-remember input { appearance:none; width:16px; height:16px; margin:0; border:1px solid #94a3b8; border-radius:3px; background:white; flex:none; opacity:1; }
+.login-photo-forgot { padding:0; border:0; background:none; color:#1668a8; font-family:inherit; font-size:inherit; font-weight:500; opacity:1; text-align:left; }
+@media(min-width:640px) { .login-photo-options { font-size:14px; } }
+
+.login-photo .login-photo-password .form-control { padding-right:48px; }
+.login-photo .login-photo-password .form-control.is-invalid { background-image:none; }
+.login-photo-password-toggle { position:absolute; top:5px; right:6px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:8px; background:transparent; color:#64748b; cursor:pointer; }
+.login-photo-password-toggle:focus-visible { outline:2px solid #139ce6; outline-offset:-2px; }
+.login-photo-password-toggle:hover { color:#063567; }
+.login-photo .login-photo-footer .login-photo-employment { color:#1668a8; font-size:inherit; font-weight:inherit; text-decoration:none; overflow-wrap:anywhere; }
+.login-photo .login-photo-footer .login-photo-employment:hover, .login-photo .login-photo-footer .login-photo-employment:focus-visible { text-decoration:underline; }
+
+@keyframes aquaLoginEntrance {
+  from { opacity: 0; transform: translateY(28px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.login-page.login-photo .login-entry-motion {
+  animation: aquaLoginEntrance 850ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-page.login-photo .login-entry-motion { animation-duration: 500ms; animation-timing-function: ease-out; animation-name: aquaLoginFadeOnly; }
+}
+@keyframes aquaLoginFadeOnly { from { opacity: 0; } to { opacity: 1; } }

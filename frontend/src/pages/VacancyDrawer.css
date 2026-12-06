@@ -1,0 +1,58 @@
+ .vacancy-drawer-overlay{position:fixed;inset:0;z-index:2000;font-family:Inter,system-ui,sans-serif;color:#0f172a;}
+.vacancy-drawer-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);animation:vacancyBackdrop .25s ease both;}
+.vacancy-drawer-panel{position:absolute;inset:0 0 0 auto;width:min(100%,512px);background:#fff;box-shadow:-8px 0 30px -5px rgba(8,28,52,.16);display:flex;flex-direction:column;animation:vacancySlide .3s cubic-bezier(.16,1,.3,1) both;}
+.vacancy-drawer-header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px;border-bottom:1px solid #e2e8f0;background:#f8fafc;}
+.vacancy-drawer-header p{margin:0 0 5px;color:#1d63ed;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.vacancy-drawer-header h2{margin:0;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:19px;font-weight:700;line-height:1.3;}
+.vacancy-drawer-close{border:0;background:transparent;color:#94a3b8;font-size:27px;line-height:1;padding:8px;border-radius:10px;}
+.vacancy-drawer-close:hover{background:#e2e8f0;color:#475569;}
+.vacancy-drawer-form{display:flex;flex:1;min-height:0;flex-direction:column;margin:0;}
+.vacancy-drawer-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px;scrollbar-width:thin;scrollbar-color:#cbd5e1 #f1f5f9;}
+.vacancy-drawer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.vacancy-drawer-field{min-width:0;}.vacancy-drawer-field.full{grid-column:1/-1;}
+.vacancy-drawer-field .form-label{display:block;margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#334155;}
+.vacancy-required{color:#f43f5e;}
+.vacancy-drawer-field .form-control,.vacancy-drawer-field .form-select{width:100%;min-width:0;min-height:42px;border:1px solid #cbd5e1;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.4;color:#0f172a;background-color:#fff;box-shadow:none;}
+.vacancy-drawer-field .form-select{padding-right:30px;}
+.vacancy-drawer-field .form-control::placeholder{color:#94a3b8;}
+.vacancy-drawer-field .form-control:focus,.vacancy-drawer-field .form-select:focus{border-color:#1d63ed;box-shadow:0 0 0 3px rgba(29,99,237,.15);}
+.vacancy-drawer-field textarea.form-control{min-height:82px;resize:vertical;}
+.vacancy-drawer-footer{flex:none;display:flex;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:1px solid #e2e8f0;background:#f8fafc;}
+.vacancy-drawer-footer .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;}
+.vacancy-drawer-footer .btn-primary{background:#1d63ed;border-color:#1d63ed;color:white;}.vacancy-drawer-footer .btn-primary:hover{background:#1752c9;}.vacancy-drawer-footer .btn-outline-secondary{background:white;border-color:#cbd5e1;color:#334155;}
+@keyframes vacancySlide{from{transform:translateX(100%)}to{transform:translateX(0)}}@keyframes vacancyBackdrop{from{opacity:0}to{opacity:1}}
+@media(max-width:575px){.vacancy-drawer-grid{grid-template-columns:minmax(0,1fr)}.vacancy-drawer-header,.vacancy-drawer-scroll{padding:18px}.vacancy-drawer-footer{padding:12px 16px;flex-wrap:wrap}.vacancy-drawer-footer .btn{flex:1;white-space:normal}}
+@media(prefers-reduced-motion:reduce){.vacancy-drawer-panel,.vacancy-drawer-backdrop{animation:none}}
+
+.modal-confirmacion-overlay{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.5);backdrop-filter:blur(2px);font-family:Inter,system-ui,sans-serif;overflow-y:auto;box-sizing:border-box;}
+.modal-confirmacion-overlay .modal-confirmacion{width:100%;max-width:448px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 20px 40px rgba(15,23,42,.22);color:#0f172a;}
+.vac-delete-heading{display:flex;align-items:flex-start;gap:16px;}
+.vac-delete-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #ffe4e6;border-radius:12px;background:#fff1f2;color:#e11d48;}
+.vac-delete-copy{min-width:0;overflow-wrap:anywhere;}
+.modal-confirmacion-overlay h2{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:16px;font-weight:700;line-height:1.4;margin:0 0 6px;color:#0f172a;}
+.modal-confirmacion-overlay p{font-size:14px;line-height:1.55;margin:0;color:#475569;}
+.modal-confirmacion-overlay .modal-acciones{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;flex-wrap:wrap;}
+.modal-confirmacion-overlay .btn{border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;line-height:1.4;white-space:normal;}
+.modal-confirmacion-overlay .btn-outline-secondary{background:#fff;color:#334155;border:1px solid #cbd5e1;}
+.modal-confirmacion-overlay .btn-outline-secondary:hover{background:#f1f5f9;}
+.modal-confirmacion-overlay .btn-danger{background:#e11d48;color:#fff;border:1px solid #e11d48;}
+.modal-confirmacion-overlay .btn-danger:hover{background:#be123c;border-color:#be123c;}
+.modal-confirmacion-overlay .btn:focus-visible{outline:2px solid #1d63ed;outline-offset:3px;}
+@media(max-width:420px){.modal-confirmacion-overlay .modal-confirmacion{padding:18px}.vac-delete-heading{gap:12px}.modal-confirmacion-overlay .modal-acciones .btn{flex:1 1 120px;}}
+
+.vacancy-date-locked{position:relative;}
+.vacancy-date-locked .form-control[readonly]{background:#f1f5f9;color:#475569;border-color:#e2e8f0;padding-right:38px;cursor:default;}
+.vacancy-date-locked span{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;color:#94a3b8;pointer-events:none;}
+
+ 
+.candidate-drawer-intro{font-size:14px;color:#64748b;margin:0 0 20px;}
+.candidate-drawer-fields .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;}
+.candidate-drawer-fields .row > *{width:auto;min-width:0;padding:0;margin:0;}
+.candidate-drawer-fields .row > :first-child{grid-column:1/-1;}
+.candidate-drawer-fields .is-invalid{border-color:#dc3545;}
+.candidate-drawer-fields .invalid-feedback{font-size:12px;overflow-wrap:anywhere;}
+@media(max-width:575px){.candidate-drawer-fields .row{grid-template-columns:minmax(0,1fr);}}
+
+.request-drawer-fields .row > .col-12{grid-column:1/-1;}
+.request-drawer-fields .form-select:disabled{background-color:#f1f5f9;color:#475569;}
+.request-drawer-fields .form-hint{overflow-wrap:anywhere;}

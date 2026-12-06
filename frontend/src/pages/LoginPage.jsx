@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Campo, { claseControl } from "../components/Campo";
 
-import logoAquaSelect from "../assets/logo-aquaselect-docs.png";
+import "./LoginPage.css";
 
 function LoginPage({ onLogin }) {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
+  const [mostrarPassword, setMostrarPassword] = useState(false);
   const [errores, setErrores] = useState({});
   const [cargando, setCargando] = useState(false);
 
@@ -29,28 +30,23 @@ function LoginPage({ onLogin }) {
   }
 
   return (
-    <main className="login-page">
-      <div className="login-background-shape shape-one"></div>
-      <div className="login-background-shape shape-two"></div>
+    <main className="login-page login-photo">
       <div className="login-wrapper">
-        <section className="login-intro">
-          <img className="login-logo" src={logoAquaSelect} alt="Logo AquaSelect" />
-          <p className="eyebrow">AQUASELECT · AQUACHILE</p>
+        <section className="login-intro login-entry-motion">
+
           <h1>Gestión de evaluaciones psicolaborales</h1>
           <p>
             Una plataforma para centralizar candidatos, solicitudes, responsables, estados y
             antecedentes básicos del proceso de evaluación.
           </p>
         </section>
-        <section className="login-card">
+        <section className="login-card login-entry-motion">
           <div className="login-card-header">
-            <img className="login-logo-mobile" src={logoAquaSelect} alt="Logo AquaSelect" />
-            <p className="eyebrow">ACCESO AL SISTEMA</p>
-            <h2>Iniciar sesión</h2>
-            <p>Ingresa tu correo y contraseña para acceder al sistema.</p>
+            <h2>Iniciar Sesión</h2>
+            <p>Accede a tu cuenta para continuar</p>
           </div>
           <form onSubmit={ingresar} noValidate>
-            <Campo id="correo" label="Correo institucional" className="mb-3" error={errores.correo}>
+            <Campo id="correo" label="Correo institucional" className="login-photo-field login-photo-email" error={errores.correo}>
               <input
                 id="correo"
                 className={claseControl("form-control form-control-lg", errores.correo)}
@@ -58,22 +54,35 @@ function LoginPage({ onLogin }) {
                 autoComplete="username"
                 value={correo}
                 onChange={(e) => actualizarCredenciales("correo", e.target.value)}
-                placeholder=""
+                placeholder="Correo institucional"
               />
             </Campo>
-            <Campo id="password" label="Contraseña" className="mb-4" error={errores.password}>
+            <Campo id="password" label="Contraseña" className="login-photo-field login-photo-password" error={errores.password}>
               <input
                 id="password"
                 className={claseControl("form-control form-control-lg", errores.password)}
-                type="password"
+                type={mostrarPassword ? "text" : "password"}
+                placeholder="Contraseña"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => actualizarCredenciales("password", e.target.value)}
               />
+              <button type="button" className="login-photo-password-toggle" aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-controls="password" onClick={() => setMostrarPassword((visible) => !visible)}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  {!mostrarPassword && <path d="M3 3l18 18" />}
+                </svg>
+              </button>
             </Campo>
-            <button className="btn btn-primary btn-lg w-100" disabled={cargando}>{cargando ? "Ingresando..." : "Ingresar al sistema"}</button>
-            <div className="login-public-link">¿Buscas una oportunidad laboral? <Link to="/empleos">Visita nuestro portal de empleos</Link></div>
+            <div className="login-photo-options">
+              <label className="login-photo-remember"><input type="checkbox" disabled /> <span>Recordarme</span></label>
+              <button type="button" className="login-photo-forgot" disabled>¿Olvidaste tu contraseña?</button>
+            </div>
+            <button className="btn btn-primary btn-lg w-100" disabled={cargando}>{cargando ? "Ingresando..." : "Iniciar Sesión"}</button>
           </form>
+          <div className="login-photo-footer"><div className="login-photo-divider" aria-hidden="true"></div><p><Link className="login-photo-employment" to="/empleos">Visita nuestro portal de empleos</Link></p>
+          </div>
         </section>
       </div>
     </main>

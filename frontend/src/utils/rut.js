@@ -1,7 +1,5 @@
-/**
- * Normaliza y valida un RUT chileno usando el dígito verificador módulo 11.
- * Devuelve el RUT en formato 12345678-5 o null si no es válido.
- */
+
+
 export function normalizarRut(valor) {
   const rutLimpio = String(valor ?? "")
     .replace(/[.\-\s]/g, "")

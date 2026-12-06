@@ -18,9 +18,9 @@ function renderPagina(props) {
 const filasDatos = () => screen.getAllByRole("row").slice(1);
 
 describe("RequestsPage · filtros", () => {
-  it("lista todas las solicitudes con .map()", () => {
+  it("lista cinco solicitudes por página", () => {
     renderPagina();
-    expect(filasDatos()).toHaveLength(12);
+    expect(filasDatos()).toHaveLength(5);
   });
 
   it("cada filtro tiene un título que indica qué hace", () => {
@@ -58,7 +58,7 @@ describe("RequestsPage · filtros", () => {
     await userEvent.type(screen.getByLabelText("Búsqueda (candidato o cargo)"), "zzzz");
     expect(screen.getByText(/No se encontraron solicitudes/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Limpiar" }));
-    expect(filasDatos()).toHaveLength(12);
+    expect(filasDatos()).toHaveLength(5);
   });
 
   it("el responsable ofrece a los 3 evaluadores", () => {
@@ -76,17 +76,22 @@ describe("RequestsPage · menú de acciones (3 puntitos)", () => {
   it("no muestra botón 'Ver detalle'; cada fila tiene su menú", () => {
     renderPagina();
     expect(screen.queryByText("Ver detalle")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /Acciones de la solicitud/ })).toHaveLength(12);
+    expect(screen.getAllByRole("button", { name: /Acciones de la solicitud/ })).toHaveLength(5);
   });
 
   it("el analista ve Editar y Eliminar al abrir el menú", async () => {
     renderPagina();
     await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 001" }));
-    expect(screen.getByRole("menuitem", { name: "Editar" })).toHaveAttribute(
-      "href",
-      "/solicitudes/1/editar"
-    );
     expect(screen.getByRole("menuitem", { name: "Eliminar" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("menuitem", { name: "Editar" }));
+    const panel = screen.getByRole("dialog", { name: "Editar solicitud" });
+    expect(panel).toBeInTheDocument();
+    expect(within(panel).getByLabelText("Fecha de solicitud")).toHaveAttribute("readonly");
+    expect(within(panel).getByLabelText("Cargo")).toBeEnabled();
+    expect(within(panel).getByLabelText("Familia de cargo")).toBeEnabled();
+    expect(within(panel).queryByLabelText("Observaciones")).not.toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("el menú se cierra con Escape", async () => {
@@ -119,15 +124,28 @@ describe("RequestsPage · menú de acciones (3 puntitos)", () => {
     expect(screen.queryByRole("link", { name: "+ Crear solicitud" })).not.toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Eliminar" })).not.toBeInTheDocument();
     expect(
-      screen.getAllByRole("link", { name: /Registrar evaluación|Evaluación registrada/ })
+      screen.getAllByRole("link", { name: /Evaluar|Ver informe/ })
     ).toHaveLength(4);
     await userEvent.click(screen.getByRole("button", { name: "Acciones de la solicitud 001" }));
-    expect(screen.getByRole("menuitem", { name: "Consultar" })).toHaveAttribute(
-      "href",
-      "/mis-solicitudes/1/consultar"
-    );
+    await userEvent.click(screen.getByRole("menuitem", { name: "Ver detalle" }));
+    expect(screen.getByRole("dialog", { name: /Ver detalle de solicitud/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Volver" }));
     expect(
       screen.queryByRole("menuitem", { name: "Registrar evaluación" })
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("RequestsPage · paginación", () => {
+  it("navega a la última página y reinicia al filtrar", async () => {
+    renderPagina();
+    await userEvent.click(screen.getByRole("button", { name: "Última página" }));
+    expect(filasDatos()).toHaveLength(2);
+    expect(screen.getByText("Mostrando 11–12 de 12 solicitudes")).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Estado de la solicitud"), "Finalizada");
+    expect(filasDatos()).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Página 1" })).toHaveAttribute("aria-current", "page");
+    await userEvent.click(screen.getByRole("button", { name: "Limpiar" }));
+    expect(filasDatos()).toHaveLength(5);
   });
 });

@@ -1,6 +1,5 @@
 
 package cl.aquachile.aquaselect.service;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -8,7 +7,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.net.URLEncoder;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -25,7 +23,7 @@ public class SupabaseStorageService {
     private final String bucket;
     private final RestClient client;
 
-    // Constructor utilizado por Spring Boot
+     
     @Autowired
     public SupabaseStorageService(
             @Value("${app.supabase.url:}") String baseUrl,
@@ -35,7 +33,7 @@ public class SupabaseStorageService {
         this(baseUrl, serviceKey, bucket, RestClient.create());
     }
 
-    // Constructor adicional para pruebas
+     
     SupabaseStorageService(
             String baseUrl,
             String serviceKey,
@@ -57,7 +55,7 @@ public class SupabaseStorageService {
         this.client = client;
     }
 
-    // Subir CV a Supabase Storage
+     
     public String upload(
             Long candidateId,
             String candidateName,
@@ -98,7 +96,21 @@ public class SupabaseStorageService {
         return objectPath;
     }
 
-    // Descargar CV desde Supabase Storage
+    public String uploadEvaluation(Long id, String kind, String extension, byte[] content) {
+        requireConfigured();
+        String path = "evaluaciones/solicitud-" + id + "/" + kind + "-" + UUID.randomUUID() + extension;
+        client.post().uri(baseUrl + "/storage/v1/object/" + bucket + "/" + encodePath(path))
+            .header("Authorization", "Bearer " + serviceKey).header("apikey", serviceKey)
+            .header("x-upsert", "false").contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .body(content).retrieve().toBodilessEntity();
+        return path;
+    }
+    public void deleteEvaluation(String path) {
+        requireConfigured();
+        client.delete().uri(baseUrl + "/storage/v1/object/" + bucket + "/" + encodePath(path))
+            .header("Authorization", "Bearer " + serviceKey).header("apikey", serviceKey).retrieve().toBodilessEntity();
+    }
+     
     public byte[] download(String objectPath) {
         requireConfigured();
 
@@ -115,7 +127,7 @@ public class SupabaseStorageService {
                 .body(byte[].class);
     }
 
-    // Validar configuración de Supabase
+     
     private void requireConfigured() {
         if (baseUrl.isBlank() || serviceKey.isBlank()) {
             throw new ResponseStatusException(
@@ -125,7 +137,7 @@ public class SupabaseStorageService {
         }
     }
 
-    // Codificar ruta del archivo
+     
     private String encodePath(String path) {
         return Arrays.stream(path.split("/"))
                 .map(part -> URLEncoder.encode(

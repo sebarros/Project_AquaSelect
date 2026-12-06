@@ -1,5 +1,4 @@
 package cl.aquachile.aquaselect.api;
-
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -11,11 +10,9 @@ import org.springframework.web.client.RestClient;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.io.ByteArrayOutputStream;
 import java.util.Base64;
 import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
@@ -117,7 +114,7 @@ class AiControllerTest {
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> controller.analyze(Map.of("cargo", "Analista QA", "pdf", "")));
         assertEquals(400, error.getStatusCode().value());
-        assertEquals("PDF inválido", error.getReason());
+        assertEquals("Faltan cargo o CV", error.getReason());
     }
 
     @Test

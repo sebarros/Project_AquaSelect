@@ -77,18 +77,18 @@ describe("Rutas inexistentes y permisos", () => {
     await screen.findByRole("heading", { name: "Hola, Ana Torres" });
 
     act(() => ir("/candidatos/9999/editar"));
-    expect(await screen.findByText("El candidato no existe.")).toBeInTheDocument();
+    expect(await screen.findByText("La página que buscas no existe.")).toBeInTheDocument();
 
     act(() => ir("/solicitudes/9999/editar"));
-    expect(await screen.findByText("La solicitud no existe.")).toBeInTheDocument();
+    expect(await screen.findByText("La página que buscas no existe.")).toBeInTheDocument();
   });
 
-  it("el evaluador ve un mensaje claro al consultar una solicitud que no existe", async () => {
+  it("el evaluador ya no utiliza la ruta de consulta", async () => {
     renderApp("/login");
     await login("carlos.munoz@gmail.cl");
     await screen.findByRole("heading", { name: "Hola, Carlos Muñoz" });
     act(() => ir("/mis-solicitudes/9999/consultar"));
-    expect(await screen.findByText("La solicitud no existe.")).toBeInTheDocument();
+    expect(await screen.findByText("La página que buscas no existe.")).toBeInTheDocument();
   });
 
   it("el evaluador no puede administrar vacantes", async () => {
@@ -165,7 +165,9 @@ describe("Errores en solicitudes y candidatos", () => {
     await login();
     await screen.findByRole("heading", { name: "Hola, Ana Torres" });
     await screen.findByText(initialRequests[0].candidato);
-    act(() => ir(`/solicitudes/nueva?candidato=${initialRequests[0].candidatoId}`));
+    await userEvent.click(await screen.findByRole("link", { name: "Candidatos" }));
+    await userEvent.click((await screen.findAllByRole("button", { name: "Nueva solicitud" }))[0]);
+    await userEvent.selectOptions(screen.getByLabelText("Candidato"), String(initialRequests[0].candidatoId));
     await userEvent.click(await screen.findByRole("button", { name: "Crear solicitud" }));
     expect(await screen.findByText(/Este candidato ya tiene una solicitud registrada/)).toBeInTheDocument();
 
@@ -208,7 +210,7 @@ describe("Errores en solicitudes y candidatos", () => {
     await login("carlos.munoz@gmail.cl");
     await userEvent.click(await screen.findByRole("link", { name: "Mis solicitudes" }));
     const fila = await filaEsperada("Valentina Soto");
-    await userEvent.click(within(fila).getByRole("link", { name: "Registrar evaluación" }));
+    await userEvent.click(within(fila).getByRole("link", { name: "Evaluar" }));
     await userEvent.type(screen.getByLabelText("Resultado general"), "Resultado general favorable");
     await userEvent.type(screen.getByLabelText("Observaciones"), "Sin observaciones relevantes");
     await userEvent.selectOptions(screen.getByLabelText("Estado"), "Finalizada");

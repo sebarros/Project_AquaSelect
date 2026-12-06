@@ -32,17 +32,26 @@ export async function crearEntrevistaGoogle({ candidato, correoCandidato, correo
   if (Number.isNaN(inicio.getTime()) || inicio <= new Date()) throw new Error("La entrevista debe programarse para una fecha futura.");
   const accessToken = await getAccessToken();
   const fin = new Date(inicio.getTime() + duracionMinutos * 60000);
+   
+  const clave = new TextEncoder().encode(JSON.stringify([String(solicitudId), inicio.toISOString(), correoCandidato || ""]));
+  const hash = await crypto.subtle.digest("SHA-256", clave);
+  const eventId = "a" + Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
   const evento = {
+    id: eventId,
     summary: `Entrevista psicolaboral · ${candidato}`,
     description: `AquaSelect · Solicitud #${solicitudId}\nCandidato: ${candidato}\nCargo: ${cargo}\nEntrevista coordinada desde AquaSelect.`,
     start: { dateTime: inicio.toISOString() },
     end: { dateTime: fin.toISOString() },
     attendees: [...new Set([correoCandidato, correoEvaluador].filter(Boolean))].map(email => ({ email })),
-    conferenceData: { createRequest: { requestId: `aquaselect-${solicitudId}-${Date.now()}`, conferenceSolutionKey: { type: "hangoutsMeet" } } },
+    conferenceData: { createRequest: { requestId: eventId, conferenceSolutionKey: { type: "hangoutsMeet" } } },
     reminders: { useDefault: false, overrides: [{ method: "email", minutes: 1440 }, { method: "popup", minutes: 15 }] }
   };
-  const response = await fetch(ENDPOINT, { method: "POST", headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }, body: JSON.stringify(evento) });
+  let response = await fetch(ENDPOINT, { method: "POST", headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }, body: JSON.stringify(evento) });
+  if (response.status === 409) {
+    response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${eventId}`, { headers: { Authorization: `Bearer ${accessToken}` } });
+  }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error?.message || "Google Calendar rechazó la creación de la entrevista.");
+  if (!data.id || data.status === "cancelled") throw new Error("Google Calendar no confirmó un evento activo.");
   return { eventId: data.id, htmlLink: data.htmlLink, meetLink: data.hangoutLink || data.conferenceData?.entryPoints?.find((entry) => entry.entryPointType === "video")?.uri || "", fechaInicio: inicio.toISOString(), fechaFin: fin.toISOString() };
 }
