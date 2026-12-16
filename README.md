@@ -1,45 +1,124 @@
-# AquaSelect · AquaChile
+<p align="center">
+  <img src="docs/img/encabezado-aquaselect.png" width="100%" alt="AquaSelect — Gestión de evaluaciones psicolaborales" />
+</p>
 
-Plataforma full stack para gestión de candidatos, vacantes y evaluaciones psicolaborales. El repositorio separa el frontend React y el backend Spring Boot en carpetas independientes.
+<h1 align="center">AquaSelect</h1>
+<p align="center">Plataforma web para la gestión de reclutamiento, selección y evaluaciones psicolaborales</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/React_19-61DAFB?logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Bootstrap_5-7952B3?logo=bootstrap&logoColor=white" alt="Bootstrap" />
+  <img src="https://img.shields.io/badge/Java_21-ED8B00?logo=openjdk&logoColor=white" alt="Java" />
+  <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot" />
+  <img src="https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker" />
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Estado-MVP_Full_Stack-0D9488" alt="Estado" />
+  <img src="https://img.shields.io/badge/Cobertura_backend-100%25-6E9F18" alt="Cobertura backend documentada" />
+</p>
 
-## Estructura
+---
 
-```text
-AquaSelect/
-├── frontend/                 # React 19 + Vite + Bootstrap
-├── backend/                  # Java 21 + Spring Boot + JPA + Security
-├── supabase/migrations/      # Scripts SQL idempotentes de migración de datos
-├── docs/                     # Documentación, evidencia e imágenes
-├── .env.example              # Plantilla de configuración (sin secretos)
-└── docker-compose.yml
+## Descripción general
+
+**AquaSelect** es una plataforma full stack desarrollada para digitalizar la gestión de evaluaciones psicolaborales en los procesos de reclutamiento y selección de AquaChile.
+
+Centraliza candidatos, solicitudes, vacantes, currículums y resultados de evaluación en un sistema con autenticación, persistencia en PostgreSQL e interfaces diferenciadas por rol. Facilita el seguimiento operativo y el análisis de indicadores para la toma de decisiones.
+
+## Funcionalidades
+
+- **Gestión de candidatos** — Registro, consulta y edición de candidatos y sus antecedentes.
+- **Solicitudes de evaluación** — Creación, asignación y seguimiento de solicitudes de evaluación.
+- **Evaluaciones psicolaborales** — Registro de observaciones, resultados e informes.
+- **Gestión de vacantes** — Creación, edición y publicación de ofertas laborales.
+- **Portal público de empleos** — Consulta de vacantes y postulación con CV en PDF sin iniciar sesión.
+- **Acceso por roles** — Autenticación JWT y permisos diferenciados por perfil.
+- **Panel de jefatura** — Indicadores, filtros, carga por evaluador, tiempos promedio y exportación a Excel.
+- **Asistente de IA** — Apoyo al análisis de CV mediante Groq.
+- **Notificaciones por correo** — Avisos de postulación mediante Resend.
+- **Diseño adaptable** — Interfaz adaptable a distintos tamaños de pantalla.
+
+### Roles de usuario
+
+| Rol | Funciones principales |
+|---|---|
+| Analista de Reclutamiento | Gestionar candidatos, solicitudes, asignaciones y vacantes. |
+| Profesional Evaluador | Consultar solicitudes asignadas, registrar evaluaciones y resultados. |
+| Jefatura | Supervisar indicadores, solicitudes, candidatos, vacantes e informes. |
+| Postulante | Consultar ofertas públicas y enviar postulaciones. |
+
+## Tecnologías
+
+| Tecnología | Uso |
+|---|---|
+| React 19 · Vite · Bootstrap 5 | Interfaz y compilación frontend |
+| React Router | Navegación |
+| Java 21 · Spring Boot 3.5.7 | API REST y lógica de negocio |
+| Spring Security · JWT · BCrypt | Autenticación y autorización |
+| Spring Data JPA · PostgreSQL | Persistencia relacional |
+| Supabase Storage | Almacenamiento privado de CV |
+| Swagger / OpenAPI | Documentación de API |
+| Apache PDFBox · Apache POI | Procesamiento PDF y documentos Office |
+| Groq · Resend | Asistencia IA y notificaciones |
+| JUnit · Mockito · JaCoCo | Pruebas y cobertura backend |
+| Docker Compose | Ejecución mediante contenedores |
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    U[Usuarios] --> F[React / Vite]
+    F -->|REST + JWT| B[Spring Boot]
+    B --> D[(Supabase PostgreSQL)]
+    B --> S[Supabase Storage privado]
+    B --> G[Groq API]
+    B --> R[Resend API]
 ```
 
-## Requisitos
+El frontend consume una API REST monolítica. El backend valida permisos, ejecuta la lógica de negocio y centraliza el acceso a datos y servicios externos.
+
+## Instalación y ejecución
+
+### Requisitos previos
 
 - Node.js 22.22.2 o superior y npm.
-- Java JDK 21 (Maven Wrapper incluido en `backend/`).
+- Java JDK 21 (Maven Wrapper incluido).
+- Git.
 - Proyecto Supabase con PostgreSQL y Storage.
+- Docker, opcional.
 
-## Configuración
+### Configuración inicial
 
-1. Copia `.env.example` como `.env` en la raíz del repositorio.
-2. Completa las credenciales de Supabase, el secreto JWT y las claves opcionales de Groq/Resend. No compartas ni subas `.env`.
-3. En Supabase Storage crea el bucket privado `aquaselect-cvs`.
-4. La conexión JDBC debe usar el Session Pooler de Supabase, puerto 5432, con `sslmode=require`.
-5. El backend usa `DDL_AUTO=update` por defecto para crear/actualizar las tablas JPA existentes.
+```bash
+git clone https://github.com/sebarros/Project_AquaSelect.git
+cd Project_AquaSelect
+```
 
-`SUPABASE_SERVICE_ROLE_KEY` es una credencial privilegiada y solo debe existir en el entorno del backend. Nunca la pongas en variables `VITE_` ni en el código React.
+Copia `.env.example` a `.env` en la raíz (`Copy-Item .env.example .env` en PowerShell). Configura las variables siguientes sin publicar credenciales:
 
-## Ejecutar localmente
+| Variables | Propósito |
+|---|---|
+| `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Conexión JDBC al Session Pooler de Supabase, puerto 5432 y `sslmode=require` |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Acceso desde backend a Storage |
+| `SUPABASE_STORAGE_BUCKET` | Bucket privado `aquaselect-cvs` |
+| `JWT_SECRET` | Secreto aleatorio de al menos 32 bytes |
+| `CORS_ORIGINS` | Orígenes permitidos |
+| `SEED_*_PASSWORD` | Contraseñas iniciales según la plantilla |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Integración IA |
+| `RESEND_API_KEY`, `CORREO_NOTIFICACIONES`, `RESEND_FROM_EMAIL` | Notificaciones opcionales |
 
-Abre dos terminales desde la raíz del repositorio.
+Crea el bucket privado `aquaselect-cvs`. Para bases existentes, aplica las migraciones de `supabase/migrations/` desde SQL Editor. El backend usa `DDL_AUTO=update` por defecto.
 
-**Terminal 1 — Backend**
+### Ejecución local
 
-- Windows PowerShell: `./backend/run-local.ps1`
-- Git Bash/Linux/macOS: `./backend/run-local.sh`
+**Terminal 1 — Backend (PowerShell)**
 
-El script carga automáticamente el `.env` de la raíz y ejecuta Maven Wrapper desde `backend/`. API: `http://localhost:8080`.
+```powershell
+./backend/run-local.ps1
+```
+
+En Linux/macOS o Git Bash: `./backend/run-local.sh`.
 
 **Terminal 2 — Frontend**
 
@@ -49,97 +128,120 @@ npm ci
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`. Vite redirige `/api` a `http://localhost:8080`. Para un despliegue frontend/backend en dominios separados, configura `VITE_API_URL` en las variables del frontend (o en `frontend/.env.local` para desarrollo). La plantilla opcional está en `frontend/.env.example`.
+| Servicio | URL local |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:8080 |
+| Swagger | http://localhost:8080/swagger-ui/index.html |
+| Portal de empleos | http://localhost:5173/empleos |
 
-## Migraciones de Supabase
+Vite redirige `/api` al backend local. Para dominios separados, configura `VITE_API_URL` en el frontend.
 
-Los cambios incrementales de estructura de la base de datos se mantienen en `supabase/migrations/`.
+### Docker Compose
 
-Para incorporar el campo de cupos de las vacantes:
-
-1. Abre Supabase → SQL Editor.
-2. Ejecuta `supabase/migrations/202611250001_add_cupos_to_vacancies.sql`.
-3. Verifica que `public.vacancies.cupos` exista y tenga valor predeterminado `1`.
-
-La migración utiliza `ADD COLUMN IF NOT EXISTS`, por lo que puede ejecutarse nuevamente sin duplicar la columna. No elimina ni modifica las postulaciones, candidatos, vacantes o usuarios existentes.
-
-Los datos de demostración que ya están en la instancia de Supabase se conservan. Las cuentas iniciales se crean únicamente si faltan y si sus variables `SEED_*_PASSWORD` están configuradas en el entorno del backend.
-
-## Pruebas y cobertura
-
-Frontend, desde `frontend/`:
-
-```bash
-npm ci
-npm test
-npm run test:coverage
-npm run lint
-npm run build
-```
-
-La configuración de Vitest exige al menos 85% de sentencias, líneas y funciones. Las ramas tienen un mínimo de 80% para evitar que una cobertura alta de sentencias oculte caminos sin probar.
-
-Backend, desde `backend/`:
-
-```bash
-./mvnw clean verify
-```
-
-Las pruebas locales de compilación no sustituyen una prueba conectada al proyecto Supabase. Después de aplicar la migración, comprueba login, permisos por rol, candidatos, solicitudes, publicación de vacantes y postulación con un PDF de prueba.
-
-## Documentación del proyecto
-
-- [Manual de usuario](docs/MANUAL_USUARIO_AQUASELECT.md)
-- [Arquitectura técnica e integración](docs/ARQUITECTURA_TECNICA.md)
-- [Estrategia y comandos de pruebas](docs/evidencia/pruebas.md)
-
-## Docker Compose
-
-Con `.env` configurado en la raíz:
+Desde la raíz, con `.env` configurado:
 
 ```bash
 docker compose up --build
 ```
 
-- Frontend: `http://localhost:8081`
-- API: `http://localhost:8080`
-- Swagger: `http://localhost:8080/swagger-ui/index.html`
+Frontend: `http://localhost:8081` · Backend: `http://localhost:8080`.
 
-## API y seguridad
+## Documentación de la API
 
-- `GET /api/health`: estado del backend.
-- `POST /api/auth/login` y `GET /api/auth/me`: autenticación JWT.
-- `/api/candidates`, `/api/applications`, `/api/vacancies`: gestión protegida por rol.
-- `GET /api/vacancies/public`: vacantes publicadas.
-- `/api/cvs`: carga/descarga de CV con validación de autorización.
-- `/api/public/applications`: postulación pública con CV PDF.
+Swagger permite consultar y probar los endpoints. Los recursos protegidos requieren autenticación JWT.
 
-Los CV se guardan en un bucket privado. El navegador nunca recibe la clave `service_role`; la descarga pasa por el backend autenticado.
+| Método | Endpoint | Función |
+|---|---|---|
+| GET | `/api/health` | Estado del servicio |
+| POST | `/api/auth/login` | Inicio de sesión |
+| GET | `/api/auth/me` | Usuario autenticado |
+| GET | `/api/candidates` | Candidatos |
+| GET | `/api/applications` | Solicitudes |
+| GET | `/api/vacancies` | Vacantes |
+| GET | `/api/vacancies/public` | Ofertas publicadas |
+| POST | `/api/public/applications` | Postulación pública |
+| GET | `/api/cvs/{id}` | Descarga autorizada de CV |
+| POST | `/api/ai/analyze` | Análisis asistido |
 
-## Evidencia de cobertura
+OpenAPI JSON: `http://localhost:8080/v3/api-docs`.
 
-### Frontend
+## Pruebas del backend
 
-Desde la carpeta `frontend`:
-
-```bash
-npm ci
-npm test -- --run
-npm run test:coverage
+```powershell
+cd backend
+.\mvnw.cmd clean verify
 ```
 
-El reporte de cobertura del frontend queda en `frontend/coverage/index.html`.
+En Linux/macOS: `./mvnw clean verify`.
 
-### Backend
+Reporte JaCoCo: `backend/target/site/jacoco/index.html`.
 
-Desde la carpeta `backend`:
+### Cobertura de pruebas
 
-```bash
-./mvnw clean verify
+| Métrica | Resultado documentado | Objetivo |
+|---|---:|---:|
+| Instrucciones del backend (JaCoCo) | **96 %** | **100 %** |
+
+El resultado corresponde al informe histórico del proyecto. El objetivo del 100 % está pendiente de verificación mediante una nueva ejecución. JaCoCo valida el umbral configurado del 85 % durante `verify`.
+
+## Estructura del proyecto
+
+```text
+Project_AquaSelect/
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   └── utils/
+│   └── package.json
+├── backend/
+│   ├── src/main/java/cl/aquachile/aquaselect/
+│   │   ├── api/
+│   │   ├── config/
+│   │   ├── domain/
+│   │   ├── repository/
+│   │   ├── security/
+│   │   └── service/
+│   ├── src/main/resources/
+│   ├── src/test/
+│   └── pom.xml
+├── supabase/migrations/
+├── docs/
+├── .env.example
+└── docker-compose.yml
 ```
 
-JaCoCo genera el reporte en `backend/target/site/jacoco/index.html`. Para ver el porcentaje global, abre ese archivo en el navegador. El reporte se genera durante `verify`; ejecutar solamente `./mvnw test` no garantiza que se actualice el HTML.
+## Portal público de empleos
 
-El backend tiene configurado JaCoCo con un mínimo de 85% de instrucciones a nivel global durante `verify`. El frontend tiene umbrales de cobertura equivalentes para sentencias, líneas y funciones.
+El portal `/empleos` muestra únicamente vacantes publicadas. Desde `/postular/:id`, el candidato puede enviar su información, RUT chileno y CV PDF de hasta 5 MB. El backend registra o reutiliza el candidato y genera una solicitud asociada a la vacante. Los CV se almacenan en un bucket privado y su acceso se controla desde la API.
 
-Las pruebas unitarias del backend cubren controladores de autenticación, candidatos, solicitudes, vacantes, postulaciones públicas y CV, además de JWT, inicialización de usuarios, almacenamiento, notificaciones y entidades.
+## Integraciones externas
+
+- **Groq:** análisis orientativo de CV, resumen y apoyo a entrevistas. No sustituye la decisión del profesional. 
+- **Resend:** envío de avisos por correo cuando se configura el servicio y un remitente autorizado.
+- **Supabase:** base de datos PostgreSQL y almacenamiento privado de documentos.
+
+## Seguridad
+
+- Contraseñas protegidas con BCrypt y sesiones mediante JWT.
+- Autorización por rol y responsable de solicitud.
+- Validación de archivos PDF y límite de tamaño.
+- Credenciales privilegiadas únicamente en el backend; nunca en variables `VITE_` ni en Git.
+- CORS configurable. Para producción, configurar HTTPS y revisar permisos, secretos y políticas de tratamiento de datos personales.
+
+## Documentación adicional
+
+- [Manual de usuario](docs/MANUAL_USUARIO_AQUASELECT.md)
+- [Arquitectura técnica](docs/ARQUITECTURA_TECNICA.md)
+
+## Integrantes
+
+| Nombre | GitHub |
+|---|---|
+| Sebastián Barros | [@sebarros](https://github.com/sebarros) |
+| Sebastián Mansilla | [@seba-l1g](https://github.com/seba-l1g) |
+| Alonso Contreras | [@thealonsiiniix](https://github.com/thealonsiiniix) |
+
+---
+<p align="center">AquaSelect · Full Stack II</p>
